@@ -1,0 +1,694 @@
+\section[Questão 6: Otimização Estocástica, Momento e Métodos Adaptativos]{Questão 6: Otimização Estocástica, Momento\\e Métodos Adaptativos}
+\label{sec:q6}
+
+\subsection{Configuração experimental}
+
+Usamos as seis observações de \(\Dcal\) fornecidas no
+enunciado~\cite{q6:enunciado}. Para cada característica bruta \(a_{ij}\),
+calculamos a média e o desvio padrão populacional, e acrescentamos o bias:
+\[
+\bar a_j=\frac1N\sum_{i=1}^{N}a_{ij},\qquad s_j=\sqrt{\frac1N\sum_{i=1}^{N}(a_{ij}-\bar a_j)^2},\qquad
+z_{ij}=\frac{a_{ij}-\bar a_j}{s_j},\qquad \vect{x}_i=(1,z_{i1},z_{i2})\T.
+\]
+Com \(N=6\), a matriz \(\mat{X}\) tem linhas \(\vect{x}_i\T\). A perda individual e sua média são
+\[
+\ell_i(\vect{w})=\frac12(\vect{x}_i\T\vect{w}-y_i)^2, \qquad
+\mathcal{L}(\vect{w})=\frac1N\sum_{i=1}^{N}\ell_i(\vect{w}).
+\]
+O gradiente médio é $\nabla\mathcal{L}(\vect{w})= \mat{X}\T(\mat{X}\vect{w}-\vect{y})/N$.
+No experimento bidimensional, usamos
+\[
+f(\vect{w})=\frac12(100w_1^2+w_2^2),\qquad \nabla f(\vect{w})=\begin{bmatrix}100w_1\\w_2\end{bmatrix},\qquad
+\mat{H}=\nabla^2 f=\begin{bmatrix}100&0\\0&1\end{bmatrix}.
+\]
+Partimos de \(\vect{w}_0=(10,10)\T\), com momentos e velocidades iniciais nulos,
+e paramos quando \(\norm{\vect{w}_t}_2<10^{-6}\), até o limite de
+\(30\,000\) atualizações. O código verifica o critério antes de cada
+atualização e conta as atualizações realizadas. Nos experimentos de SGD,
+partimos de \(\vect{w}_0=\vect{0}\) e usamos os horizontes indicados em B.3 e E.1.
+
+Fixamos a semente $431$. Em E.1, usamos as sementes comuns
+$431+r$, com $r=0,\ldots,199$, para todos os tamanhos de lote.
+A execução e as tolerâncias estão na seção~\ref{sec:q6-verificacao}.
+Usamos Deisenroth, Faisal e Ong~\cite{q6:mml}, cap.~7,
+seções~7.1.1--7.1.3, pp.~229--233, como referência para passo, momento e SGD.
+
+\subsection{Parte A: O estimador de mini-batch}
+
+\paragraph{A.1 --- Não-viés.}
+Para \(\vect{w}\) fixo, sorteamos \(i_1,\ldots,i_B\) de forma
+independente e uniforme em \(\{1,\ldots,N\}\), com reposição, e definimos
+\[
+\vect{g}_B(\vect{w})=\frac1B\sum_{j=1}^{B}\nabla\ell_{i_j}(\vect{w}).
+\]
+\begin{proof}
+Pela linearidade da esperança e pela probabilidade \(1/N\) de cada índice,
+\begin{align*}
+\mathbb{E}[\vect{g}_B(\vect{w})] &=\frac1B\sum_{j=1}^{B}\mathbb{E}[\nabla\ell_{i_j}(\vect{w})]\\
+&=\frac1B\sum_{j=1}^{B}\frac1N\sum_{i=1}^{N}\nabla\ell_i(\vect{w})\\
+&=\frac{B}{B}\nabla\left(\frac1N\sum_{i=1}^{N}\ell_i(\vect{w})\right) =\nabla\mathcal{L}(\vect{w}).
+\end{align*}
+A última passagem usa a linearidade da derivação. No SGD, o mesmo cálculo
+vale condicionalmente ao histórico, fixando o iterado atual antes do sorteio.
+\end{proof}
+\begin{equation}\label{eq:q6-a1}
+\boxed{\mathbb{E}[\vect{g}_B(\vect{w})]=\nabla\mathcal{L}(\vect{w}).}
+\end{equation}
+A esperança discreta atribui peso $N^{-B}$ a cada lote.
+O sorteio individual ainda pode apontar em outra direção, como discutido
+em \cite{q6:mml}, seção~7.1.3, pp.~231--232.
+
+\paragraph{A.2 --- Variância $\sigma^2/B$.}
+Definimos a variância vetorial pelo traço da covariância:
+\[
+\operatorname{Var}(\vect{g}) =\tr\operatorname{Cov}(\vect{g}) =\mathbb{E}\norm{\vect{g}-\mathbb{E}\vect{g}}_2^2,
+\qquad \sigma^2(\vect{w})=\operatorname{Var}(\nabla\ell_i(\vect{w})).
+\]
+\begin{proof}
+Definimos \(\vect{d}_j=\nabla\ell_{i_j}(\vect{w})-\nabla\mathcal{L}(\vect{w})\).
+Por A.1, \(\mathbb{E}\vect{d}_j=\vect{0}\). Para \(j\ne k\), a independência implica
+\(\mathbb{E}[\vect{d}_j\T\vect{d}_k] =(\mathbb{E}\vect{d}_j)\T(\mathbb{E}\vect{d}_k)=0\).
+Expandindo o quadrado da norma, obtemos
+\begin{align*}
+\operatorname{Var}(\vect{g}_B) &=\mathbb{E}\left\lVert\frac1B\sum_{j=1}^{B}\vect{d}_j\right\rVert_2^2\\
+&=\frac1{B^2}\left(\sum_{j=1}^{B}\mathbb{E}\norm{\vect{d}_j}_2^2
++2\sum_{j<k}\mathbb{E}[\vect{d}_j\T\vect{d}_k]\right)\\
+&=\frac1{B^2}(B\sigma^2+0)=\frac{\sigma^2}{B}.
+\end{align*}
+\end{proof}
+\begin{equation}\label{eq:q6-a2}
+\boxed{\operatorname{Var}(\vect{g}_B(\vect{w}))=\frac{\sigma^2(\vect{w})}{B}.}
+\end{equation}
+No modelo de custo sequencial, cada atualização exige trabalho
+proporcional a $Bd$, enquanto a variância cai como $1/B$.
+O produto entre custo por atualização e variância permanece constante.
+A vantagem computacional de lotes maiores depende do paralelismo, como discutido em \cite{q6:mml}, p.~232.
+No trecho cronometrado, com $N=6$ e $d=3$, os gradientes individuais já
+estão calculados. O sorteio e a indexação dominam o tempo por atualização,
+que varia pouco com $B$. Como cada época contém $N/B$ atualizações,
+seu custo cai aproximadamente como $1/B$. O script registra a mediana de cinco medições, dependentes da máquina.
+
+\subsection{Parte B: Aproximação estocástica e Robbins--Monro}
+
+\paragraph{B.1 --- Enunciado.}
+Escrevemos a atualização como
+\[
+\vect{w}_{t+1}=\vect{w}_t-\alpha_t \bigl(\nabla\mathcal{L}(\vect{w}_t)+\boldsymbol{\xi}_t\bigr), \quad
+\mathbb{E}[\boldsymbol{\xi}_t\mid\mathcal{F}_t]=\vect{0},
+\]
+em que \(\mathcal{F}_t\) contém o histórico anterior ao sorteio.
+Para um objetivo fortemente convexo com gradiente Lipschitz,
+iterados estáveis e segundo momento condicional limitado do ruído, as condições
+clássicas suficientes para convergência quase certa ao minimizador são
+\begin{equation}\label{eq:q6-b1}
+\boxed{\alpha_t>0,\qquad \sum_{t=1}^{\infty}\alpha_t=\infty,\qquad \sum_{t=1}^{\infty}\alpha_t^2<\infty.}
+\end{equation}
+A observação em \cite{q6:mml}, seção~7.1.3, p.~232, também condiciona a convergência do
+SGD ao decaimento do passo e às hipóteses sobre a aproximação estocástica.
+
+\paragraph{B.2 --- Interpretação das condições.}
+Somando os incrementos e aplicando a desigualdade triangular, temos
+\[
+\vect{w}_{T+1}-\vect{w}_1=-\sum_{t=1}^{T}\alpha_t\vect{g}_t, \qquad \norm{\vect{w}_{T+1}-\vect{w}_1}_2
+\le\sum_{t=1}^{T}\alpha_t\norm{\vect{g}_t}_2.
+\]
+Com gradientes limitados por \(G\), se \(\sum_t\alpha_t\) converge, a
+trajetória percorre distância finita, limitada por \(G\sum_t\alpha_t\), e
+não alcança minimizadores além dessa distância do ponto inicial.
+Por isso, exigimos a divergência dessa soma nas condições suficientes.
+
+Para o ruído, consideramos \(\vect{M}_T=\sum_{t=1}^{T}\alpha_t\boldsymbol{\xi}_t\).
+A propriedade de diferença de martingal anula os termos cruzados:
+para \(s<t\), condicionamos ao histórico que já contém \(\boldsymbol{\xi}_s\) e usamos
+\(\mathbb{E}[\boldsymbol{\xi}_t\mid\mathcal{F}_t]=\vect{0}\).
+Se \(\mathbb{E}[\norm{\boldsymbol{\xi}_t}_2^2\mid\mathcal{F}_t]\le C\), então
+\begin{align*}
+\mathbb{E}\norm{\vect{M}_T}_2^2 &=\sum_{t=1}^{T}\alpha_t^2\mathbb{E}\norm{\boldsymbol{\xi}_t}_2^2
++2\sum_{s<t}\alpha_s\alpha_t\mathbb{E}[\boldsymbol{\xi}_s\T\boldsymbol{\xi}_t]\\
+&\le C\sum_{t=1}^{T}\alpha_t^2.
+\end{align*}
+A soma quadrática finita limita o segundo momento do martingal e permite
+aplicar seu teorema de convergência. Com variância constante
+\(\sigma^2\), a desigualdade acima vira igualdade com \(C=\sigma^2\).
+\begin{equation}\label{eq:q6-b2}
+\boxed{\begin{gathered} \norm{\vect{w}_{T+1}-\vect{w}_1}_2\le G\sum_{t=1}^{T}\alpha_t,\\
+\mathbb{E}\norm{\vect{M}_T}_2^2\le C\sum_{t=1}^{T}\alpha_t^2.
+\end{gathered}}
+\end{equation}
+A falha de uma condição suficiente retira essa garantia geral.
+
+\paragraph{B.3 --- Expoentes $\gamma$ admissíveis.}
+Para \(\alpha_t=\alpha_0t^{-\gamma}\), com \(\alpha_0>0\) e \(\gamma>0\), usamos o teste da integral. Definindo
+\(I_p(T)=\int_1^T x^{-p}\,dx\), a primitiva fornece
+\[
+I_p(T)=
+\begin{cases}
+\displaystyle\frac{T^{1-p}-1}{1-p},&p\ne1,\\[4pt] \ln T,&p=1.
+\end{cases}
+\]
+Como \(x^{-p}\) é positiva e decrescente para \(p>0\), \(I_p(T+1)\le\sum_{t=1}^{T}t^{-p}\le1+I_p(T)\).
+Se \(p\le1\), a integral diverge. Se \(p>1\),
+\(T^{1-p}\to0\), e a integral converge. Aplicando aos dois expoentes,
+\[
+\sum_t\alpha_t=\infty\iff\gamma\le1, \qquad \sum_t\alpha_t^2<\infty\iff2\gamma>1.
+\]
+\begin{equation}\label{eq:q6-b3}
+\boxed{\gamma\in\left(\frac12,1\right].}
+\end{equation}
+\begin{table}[htbp]
+\centering\small
+\caption{Somas $S_1=\sum_{t=1}^Tt^{-\gamma}$ e
+$S_2=\sum_{t=1}^Tt^{-2\gamma}$ e integrais em $T=10^6$.
+A classificação no infinito decorre do teste da integral.}
+\label{tab:q6-series}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrrrll}
+\toprule
+$\gamma$ & $S_1$ & $S_2$ & $I_\gamma$ & $I_{2\gamma}$ & $S_1(\infty)$ & $S_2(\infty)$\\
+\midrule
+0,5 & 1998,540145 & 14,392727 & 1998,000000 & 13,815511 & diverge & diverge\\
+0,75 & 123,049837 & 2,610375 & 122,491106 & 1,998000 & diverge & converge\\
+1,0 & 14,392727 & 1,644933 & 13,815511 & 0,999999 & diverge & converge\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como complemento ao intervalo pedido no enunciado, simulamos SGD com
+$\alpha_t=0{,}4/t^\gamma$ por $T=50\,000$ atualizações.
+Com $\gamma=0{,}3$, o erro final é $0{,}0575081$ e a média das últimas $1000$ distâncias é $0{,}0300043$.
+Com $\gamma=1$, obtemos $0{,}0609396$ e $0{,}0611771$.
+O primeiro cronograma termina melhor, embora $\sum_t\alpha_t^2=\infty$.
+
+Medimos $\lambda_{\min}(\mat{X}\T\mat{X}/N)=0{,}894838010438$ e $\|\vect{w}^{\star}\|_2=3{,}25610133269$.
+Para $\gamma=1$, o modo mais lento da dinâmica média retém um fator
+\[
+\prod_{t=1}^{T}(1-\alpha_t\lambda_{\min}) \asymp T^{-0{,}4\lambda_{\min}},\qquad
+T^{-0{,}4\lambda_{\min}}=0{,}020800473058.
+\]
+O produto desse fator pela norma inicial do erro é $0{,}0677284480448$, próximo do erro medido.
+É uma estimativa da escala do viés, pois a projeção inicial sobre o
+modo lento e a constante do produto também intervêm.
+Com $\gamma=0{,}3$, o viés decai mais rapidamente e a trajetória
+oscila sob o ruído, com último passo $0{,}015572881899$.
+A Figura~\ref{fig:q6-robbins-monro} mostra esse piso de ruído no horizonte
+finito. Como o passo tende a zero, a figura não estabelece um patamar
+assintótico positivo. As condições suficientes de Robbins--Monro são
+assintóticas e não ordenam os erros em horizontes finitos.
+O diagnóstico numérico compara incrementos das somas em décadas
+consecutivas. Ele concorda com o intervalo demonstrado, mas somas finitas
+não provam convergência ou divergência de uma série infinita.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{q6_robbins_monro.png}
+\caption{Distância ao ótimo do SGD com $\alpha_t=0{,}4/t^\gamma$.
+Os dois eixos estão em escala logarítmica.}
+\label{fig:q6-robbins-monro}
+\end{figure}
+
+\subsection{Parte C: Momento de Polyak e Nesterov}
+
+\paragraph{C.1 --- Analogia mecânica.}
+Para massa \(m>0\), coeficiente de atrito \(c\ge0\) e passo temporal \(h>0\), consideramos
+\[
+m\ddot{\vect{w}}+c\dot{\vect{w}}+\nabla f(\vect{w})=\vect{0}.
+\]
+A força \(-\nabla f\) aponta para a redução da energia potencial e
+\(-c\dot{\vect{w}}\) se opõe ao movimento. Aproximamos a aceleração por
+diferenças centrais e a velocidade por uma diferença regressiva:
+\[
+m\frac{\vect{w}_{t+1}-2\vect{w}_t+\vect{w}_{t-1}}{h^2}
++c\frac{\vect{w}_t-\vect{w}_{t-1}}h+\nabla f(\vect{w}_t)=\vect{0}.
+\]
+Multiplicando por \(h^2/m\) e isolando o incremento, obtemos
+\[
+\vect{w}_{t+1}-\vect{w}_t =\left(1-\frac{ch}{m}\right)(\vect{w}_t-\vect{w}_{t-1})
+-\frac{h^2}{m}\nabla f(\vect{w}_t).
+\]
+Definimos \(\vect{v}_t=\vect{w}_{t-1}-\vect{w}_t\), o deslocamento
+subtraído pelo algoritmo. Ele corresponde a \(-h\dot{\vect{w}}\) nessa
+aproximação. Com \(\beta=1-ch/m\) e \(\alpha=h^2/m\), chegamos a
+\begin{equation}\label{eq:q6-c1}
+\boxed{\begin{gathered} \vect{v}_{t+1}=\beta\vect{v}_t+\alpha\nabla f(\vect{w}_t),\qquad
+\vect{w}_{t+1}=\vect{w}_t-\vect{v}_{t+1},\\
+\beta=1-(c/m)h,\qquad\alpha=h^2/m.
+\end{gathered}}
+\end{equation}
+O coeficiente \(\beta\) é a fração do deslocamento anterior retida no
+passo seguinte. Essa memória é descrita em \cite{q6:mml}, seção~7.1.2, pp.~230--231.
+Para a energia contínua, a regra da cadeia e a equação de movimento dão
+\[
+\frac{d}{dt}\left(f(\vect{w})+\frac m2\norm{\dot{\vect{w}}}_2^2\right)
+=\dot{\vect{w}}\T(\nabla f+m\ddot{\vect{w}}) =-c\norm{\dot{\vect{w}}}_2^2\le0.
+\]
+Substituindo \(\dot{\vect{w}}\approx-\vect{v}_t/h\) e \(m/h^2=1/\alpha\), obtemos a energia discreta monitorada:
+\[
+E_t=f(\vect{w}_t)+\frac{\norm{\vect{v}_t}_2^2}{2\alpha}.
+\]
+Na Figura~\ref{fig:q6-energia-polyak}, a energia diminui ao longo da execução,
+com oscilações e aumentos locais. A discretização usada não preserva a
+monotonicidade da energia contínua a cada passo.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{q6_energia_polyak.png}
+\caption{Energia discreta de Polyak, com $\alpha=0{,}01$ e $\beta=0{,}9$.
+O eixo vertical é logarítmico.}
+\label{fig:q6-energia-polyak}
+\end{figure}
+
+\paragraph{C.2 --- Amortecimento das oscilações.}
+Indexamos por \(\vect{g}_k\) o gradiente usado na atualização \(k\).
+Partindo de \(\vect{v}_0=\vect{0}\), substituímos a recorrência:
+\begin{align*}
+\vect{v}_1&=\alpha\vect{g}_1,\\
+\vect{v}_2&=\beta\alpha\vect{g}_1+\alpha\vect{g}_2,\\
+\vect{v}_t&=\beta\left(\alpha\sum_{k=1}^{t-1} \beta^{t-1-k}\vect{g}_k\right)+\alpha\vect{g}_t
+=\alpha\sum_{k=1}^{t}\beta^{t-k}\vect{g}_k.
+\end{align*}
+A primeira linha dá a base da indução, e a última dá o passo.
+Para \(\vect{g}_k=\vect{g}\), usamos a soma geométrica:
+\[
+\vect{v}_t=\alpha\vect{g}\sum_{j=0}^{t-1}\beta^j =\alpha\vect{g}\frac{1-\beta^t}{1-\beta}
+\longrightarrow\frac{\alpha\vect{g}}{1-\beta}.
+\]
+Para \(\vect{g}_k=(-1)^k\vect{g}\), mudamos o índice para \(j=t-k\) e somamos a progressão de razão \(-\beta\):
+\begin{align*}
+\vect{v}_t &=\alpha\vect{g}(-1)^t\sum_{j=0}^{t-1}(-\beta)^j\\
+&=\alpha\vect{g}(-1)^t\frac{1-(-\beta)^t}{1+\beta} =\alpha\vect{g}\frac{(-1)^t-\beta^t}{1+\beta}.
+\end{align*}
+Como \(0\le\beta<1\), o termo \(\beta^t\) desaparece no limite.
+\begin{equation}\label{eq:q6-c2}
+\boxed{\begin{aligned} \vect{g}_k=\vect{g}:&\quad \vect{v}_t\longrightarrow\frac{\alpha\vect{g}}{1-\beta},\\
+\vect{g}_k=(-1)^k\vect{g}:&\quad \norm{\vect{v}_t}_2\longrightarrow\frac{\alpha\norm{\vect{g}}_2}{1+\beta}.
+\end{aligned}}
+\end{equation}
+
+Nas primeiras $50$ atualizações de Polyak, medimos
+\[
+\overline{\frac{|v_{t,i}|}{\alpha|g_{t,i}|}}
+=\begin{cases}2{,}66674791,&i=1,\\19{,}45281242,&i=2.\end{cases}
+\]
+Excluímos gradientes de magnitude até $10^{-14}$ dessas médias.
+Os valores não coincidem com
+os limites $0{,}526315789474$ e $10$.
+Usando a razão das somas, obtemos
+\[
+R_i=\frac{\sum_{t=1}^{50}|v_{t,i}|} {\alpha\sum_{t=1}^{50}|g_{t,i}|},\qquad
+(R_1,R_2)=(1{,}03213775,7{,}95647173).
+\]
+Em $w_2$, o acúmulo se aproxima do limite $1/(1-\beta)=10$. Em $w_1$, a recorrência de posição é
+\[
+w_{t+1,1}=(1+\beta-\alpha h_1)w_{t,1}-\beta w_{t-1,1}, \qquad z^2-(1+\beta-\alpha h_1)z+\beta=0.
+\]
+As raízes são $0{,}45\pm0{,}83516465\,\mathrm{i}$, com módulo $\sqrt{0{,}9}=0{,}94868330$, ângulo
+$\theta=1{,}07658028233$ rad e período $2\pi/\theta=5{,}83624408722$.
+O gradiente não alterna a cada passo. Portanto, o fator de cancelamento
+$1/(1+\beta)$, deduzido para alternância perfeita e magnitude constante, não descreve essa coordenada.
+
+\paragraph{C.3 --- O ponto antecipado do NAG.}
+O NAG usa \(\vect{g}_{t+1}=\nabla f(\vect{w}_t-\beta\vect{v}_t)\). Pela expansão de Taylor do gradiente,
+\[
+\nabla f(\vect{w}_t-\beta\vect{v}_t) \approx\nabla f(\vect{w}_t)-\beta\nabla^2f(\vect{w}_t)\vect{v}_t.
+\]
+Para a quadrática, a relação é exata, pois o gradiente é linear:
+\[
+\mat{H}(\vect{w}_t-\beta\vect{v}_t) =\mat{H}\vect{w}_t-\beta\mat{H}\vect{v}_t.
+\]
+Na recorrência, obtemos
+\begin{align*}
+\vect{v}_{t+1} &=\beta\vect{v}_t+\alpha(\mat{H}\vect{w}_t-\beta\mat{H}\vect{v}_t)\\
+&=\beta(\mat{I}-\alpha\mat{H})\vect{v}_t+\alpha\mat{H}\vect{w}_t.
+\end{align*}
+\begin{equation}\label{eq:q6-c3}
+\boxed{\begin{gathered} \vect{v}_{t+1}^{\mathrm{NAG}}
+=\beta(\mat{I}-\alpha\mat{H})\vect{v}_t+\alpha\mat{H}\vect{w}_t,\\
+\text{correção ao momento de Polyak: }-\alpha\beta\mat{H}\vect{v}_t.
+\end{gathered}}
+\end{equation}
+O termo adicional depende da curvatura na direção do movimento.
+Quando $0\le\alpha h_i\le1$, ele reduz a velocidade retida. Aqui, $\alpha h_1=0{,}01\cdot100=1$, de modo que
+\[
+w_{t+1,1}=(1-\alpha h_1)(w_{t,1}-\beta v_{t,1})=0.
+\]
+A ausência de trocas de sinal em $w_1$ decorre da escolha $\alpha=1/L$.
+Em $w_2$, observamos o efeito da antecipação: o overshoot,
+definido por $\max(0,-\min_t w_{t,2})$, cai de $1{,}53156$ em Polyak
+para $1{,}19332$ em Nesterov. As trocas de sinal são $(103,8)$ e $(0,5)$,
+respectivamente, contando produtos estritamente negativos entre iterados consecutivos.
+
+No controle com $\alpha=0{,}005$, temos $\alpha h_1=0{,}5$.
+Polyak apresenta overshoot $0{,}364078$ e trocas $(69,4)$, enquanto Nesterov apresenta $0{,}256204$ e $(62,3)$.
+A redução persiste sem zerar a primeira coordenada em um passo.
+A Figura~\ref{fig:q6-momento-zoom} mostra $w_2$ ao longo das atualizações,
+com os mínimos marcados para os dois passos.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{q6_momento_zoom.png}
+\caption{Coordenada $w_2$ de Polyak e Nesterov, com $\beta=0{,}9$,
+para $\alpha=0{,}01$ e para o controle $\alpha=0{,}005$.
+Os marcadores indicam o maior overshoot de cada trajetória.}
+\label{fig:q6-momento-zoom}
+\end{figure}
+
+\subsection{Parte D: RMSProp e Adam}
+
+\paragraph{D.1 --- RMSProp como pré-condicionador diagonal.}
+Nesta parte, \(\vect{v}_t\) denota o segundo momento, conforme o
+enunciado. Partimos de \(\vect{v}_0=\vect{0}\) e usamos
+\[
+\vect{v}_t=\beta_2\vect{v}_{t-1} +(1-\beta_2)\vect{g}_t\odot\vect{g}_t,\qquad \vect{g}_t=\nabla f(\vect{w}_t).
+\]
+O produto \(\odot\), a raiz e a divisão são coordenada a coordenada. Definindo a matriz diagonal
+\(\mat{D}_t=\diag(\sqrt{v_{t,1}}+\epsilon,\ldots, \sqrt{v_{t,d}}+\epsilon)\), a atualização fica
+\[
+\vect{w}_{t+1}=\vect{w}_t-\alpha\mat{D}_t^{-1}\vect{g}_t.
+\]
+Na quadrática diagonal, \(g_{t,i}=h_iw_{t,i}\). Se a magnitude do
+gradiente muda lentamente e a média móvel já se estabilizou,
+\(v_{t,i}\approx g_{t,i}^2\). Quando \(\epsilon\) é pequeno diante de \(\sqrt{v_{t,i}}\), isso fornece
+\[
+\frac{\alpha}{\sqrt{v_{t,i}}+\epsilon}\approx\frac{\alpha}{|g_{t,i}|}, \qquad
+\frac{\alpha g_{t,i}}{\sqrt{v_{t,i}}+\epsilon} \approx\alpha\frac{g_{t,i}}{|g_{t,i}|} =\alpha\sgn(g_{t,i}).
+\]
+\begin{equation}\label{eq:q6-d1}
+\boxed{\begin{gathered} \vect{w}_{t+1}=\vect{w}_t-\alpha\mat{D}_t^{-1}\vect{g}_t,\\
+\mat{D}_t\approx\diag(\sqrt{\vect{v}_t}),\qquad \Delta w_{t,i}\approx-\alpha\sgn(g_{t,i}).
+\end{gathered}}
+\end{equation}
+Esse pré-condicionamento diagonal é discutido em
+\cite{q6:mml}, seção~7.1.1, p.~230.
+
+Definindo $\eta_{t,i}=\alpha/(\sqrt{v_{t,i}}+\epsilon)$,
+a aproximação $v_{t,i}\approx g_{t,i}^2$ fornece, para $w_{t,i}\ne0$,
+\[
+\eta_{t,i}h_i\approx\frac{\alpha}{|w_{t,i}|},\qquad \alpha\mat{D}_t^{-1}\mat{H}
+\approx\alpha\diag\left(\frac1{|w_{t,1}|},\frac1{|w_{t,2}|}\right), \qquad \kappa_{\mathrm{ef}}\approx
+\frac{\max_i|w_{t,i}|}{\min_i|w_{t,i}|}.
+\]
+A estimativa do condicionamento efetivo vale $1$ no ponto inicial.
+Com $\epsilon=0$, a simetria inicial preserva exatamente $w_{t,1}=w_{t,2}$
+e $v_{t,1}=100^2v_{t,2}$ pela recorrência. Logo, $\eta_{t,2}/\eta_{t,1}=100$ é consequência dessa simetria,
+sem constituir evidência independente do pré-condicionamento. Com $\epsilon=10^{-8}$, medimos
+$\max_t|w_{t,1}-w_{t,2}|=2{,}59294677118\times10^{-8}$.
+A razão das taxas começa em $100$ e termina em $99{,}9999$.
+
+Após o transiente, cada passo desloca aproximadamente $\alpha=0{,}01$
+por coordenada. Percorrer de $10$ até perto de $10^{-6}$ exige cerca de
+$(10-10^{-6})/0{,}01=999{,}9999$ atualizações nessa aproximação. Medimos $1067$ atualizações, contra $824$ do GD.
+
+\paragraph{D.2 --- Momentos do Adam e correção de viés.}
+As recorrências são
+\[
+\vect{m}_t=\beta_1\vect{m}_{t-1}+(1-\beta_1)\vect{g}_t, \qquad
+\vect{v}_t=\beta_2\vect{v}_{t-1}+(1-\beta_2)\vect{g}_t\odot\vect{g}_t.
+\]
+\begin{proof}
+Para \(\vect{m}_0=\vect{0}\), temos \(\vect{m}_1=(1-\beta_1)\vect{g}_1\). Admitindo a expansão até
+\(t-1\), substituímos na recorrência:
+\begin{align*}
+\vect{m}_t &=\beta_1(1-\beta_1)\sum_{i=1}^{t-1}\beta_1^{t-1-i}\vect{g}_i +(1-\beta_1)\vect{g}_t\\
+&=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\vect{g}_i.
+\end{align*}
+A base e o passo provam a identidade por indução. Sob estacionariedade do primeiro momento,
+\(\mathbb{E}\vect{g}_i=\boldsymbol{\mu}\), a linearidade da esperança e a soma geométrica fornecem
+\begin{align*}
+\mathbb{E}\vect{m}_t &=(1-\beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\boldsymbol{\mu}\\
+&=(1-\beta_1)\frac{1-\beta_1^t}{1-\beta_1}\boldsymbol{\mu} =(1-\beta_1^t)\boldsymbol{\mu}.
+\end{align*}
+O mesmo argumento se aplica a \(\vect{g}_i\odot\vect{g}_i\).
+Se seu segundo momento é \(\boldsymbol{\nu}\), então
+\[
+\vect{v}_t=(1-\beta_2)\sum_{i=1}^{t}\beta_2^{t-i} (\vect{g}_i\odot\vect{g}_i),\qquad
+\mathbb{E}\vect{v}_t=(1-\beta_2^t)\boldsymbol{\nu}.
+\]
+Dividir pelos fatores faltantes torna as duas esperanças iguais aos
+momentos estacionários. A independência temporal dos gradientes não é
+necessária para essas identidades de esperança.
+\end{proof}
+\begin{equation}\label{eq:q6-d2}
+\boxed{\begin{gathered} \hat{\vect{m}}_t=\frac{\vect{m}_t}{1-\beta_1^t},\qquad
+\hat{\vect{v}}_t=\frac{\vect{v}_t}{1-\beta_2^t},\\
+\vect{w}_{t+1}=\vect{w}_t- \alpha\frac{\hat{\vect{m}}_t}{\sqrt{\hat{\vect{v}}_t}+\epsilon}.
+\end{gathered}}
+\end{equation}
+Para \(\beta_2=0{,}999=1-10^{-3}\), a expansão binomial dá
+\[
+1-\beta_2^t =1-(1-10^{-3})^t =t\,10^{-3}+O(t^2\,10^{-6}).
+\]
+Nas primeiras iterações, esse fator é pequeno. Em \(t=1\), \(\mathbb{E}\vect{v}_1=10^{-3}\boldsymbol{\nu}\),
+ou seja, o segundo momento sem correção vale um milésimo do esperado.
+Durante a otimização, a distribuição dos gradientes muda. As médias móveis
+continuam sujeitas ao atraso de acompanhamento, mesmo após corrigir o viés inicial.
+
+Na simulação, usamos $10\,000$ sequências de gradientes normais,
+com média $\mu=2$ e variância $\sigma^2=1$, de modo que $\mathbb{E}[g^2]=\mu^2+\sigma^2=5$.
+As médias confirmam $\mathbb{E}[m_t]=(1-\beta_1^t)\mu$ e $\mathbb{E}[v_t]=(1-\beta_2^t)(\mu^2+\sigma^2)$.
+O maior erro relativo nos instantes $t\in\{1,2,5,10,50\}$ é $0{,}96755846882\%$. As quatro médias passam em
+\cod{np.testing.assert_allclose}, com tolerância relativa $0{,}05$ e absoluta $10^{-12}$.
+Como $\hat m_t=m_t/(1-\beta_1^t)$ divide observação e referência pelo
+mesmo fator, seu erro relativo é idêntico ao de $m_t$.
+A curva corrigida na Figura~\ref{fig:q6-vies-adam} não é um teste
+independente. O mesmo vale para a correção do segundo momento.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{q6_vies_adam.png}
+\caption{Médias de $m_t$ e $\hat m_t$ em $10\,000$ sequências,
+comparadas com a média verdadeira $\mu=2$.}
+\label{fig:q6-vies-adam}
+\end{figure}
+
+\subsection{Parte E: Validação numérica}
+
+\paragraph{E.1 --- SGD com mini-batch no dataset $\Dcal$.}
+A condição de estacionariedade é
+\[
+\nabla\mathcal{L}(\vect{w}^{\star})=\vect{0} \iff\mat{X}\T(\mat{X}\vect{w}^{\star}-\vect{y})=\vect{0}
+\iff\mat{X}\T\mat{X}\vect{w}^{\star}=\mat{X}\T\vect{y}.
+\]
+Os autovalores positivos de $\mat{X}\T\mat{X}/N$, calculados abaixo,
+confirmam que o sistema tem solução única. Resolvemos as equações normais
+conforme \cite{q6:mml}, cap.~3, seção~3.8.2, pp.~85--87.
+
+Em cada atualização, sorteamos \(B\) índices com reposição e aplicamos
+\[
+\vect{w}_{t+1}=\vect{w}_t- \frac{0{,}1}{1+0{,}001t}\frac1B\sum_{j=1}^{B}
+\vect{x}_{i_j}(\vect{x}_{i_j}\T\vect{w}_t-y_{i_j}),\qquad t=0,1,\ldots.
+\]
+Uma época contém \(6/B\) atualizações, de modo que \(200\) épocas
+correspondem a \(T_B=200\cdot6/B\) atualizações. Nos horizontes $T_B\le1200$, o passo cai de $0{,}1$ até
+$0{,}0454752160073$, no percurso mais longo.
+Tratamos essa execução como SGD com passo quase constante, ainda fora
+do regime assintótico das condições suficientes de Robbins--Monro.
+\begin{equation}\label{eq:q6-e1}
+\boxed{\begin{gathered} \vect{w}^{\star}=(\mat{X}\T\mat{X})^{-1}\mat{X}\T\vect{y}
+\approx\begin{bmatrix}3{,}01666667\\1{,}21694717\\-0{,}14476775\end{bmatrix},\\
+\mathbb{E}[\vect{g}_B\mid\vect{w}_t]=\nabla\mathcal{L}(\vect{w}_t),\qquad
+\operatorname{Var}(\vect{g}_B\mid\vect{w}_t)=\frac{\sigma^2(\vect{w}_t)}B.
+\end{gathered}}
+\end{equation}
+Calculamos $200$ repetições por lote com sementes comuns.
+O desvio padrão usa divisor populacional, e o erro padrão da média
+é $s/\sqrt{200}$, com $s$ calculado com divisor $199$. A média considera as distâncias de cada repetição,
+$\frac1{200}\sum_r\|\vect{w}^{(r)}-\vect{w}^{\star}\|_2$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Distâncias finais de SGD em $200$ repetições e controle por GD
+completo com o mesmo cronograma e número de atualizações.}
+\label{tab:q6-minibatch}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$B$ & $T_B$ & Média & Desvio padrão & Erro padrão & GD completo\\
+\midrule
+1 & 1200 & 0,0477623526 & 0,0193290213 & 0,0013701980 & $<10^{-14}$\\
+2 & 600 & 0,0395450219 & 0,0157377173 & 0,0011156172 & $<10^{-14}$\\
+6 & 200 & 0,0259090111 & 0,0103481027 & 0,0007335575 & $4{,}147075\times10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com $200$ repetições, o erro médio diminui com $B$. Em amostras de $10$
+repetições, a ordem entre $B=1$ e $B=2$ pode se inverter por ruído amostral. Os autovalores de $\mat{X}\T\mat{X}/N$ são
+\[
+(0{,}89483801,1,1{,}10516199),\qquad
+\sigma^2(\vect{w}^{\star})=0{,}115696670375.
+\]
+Como o GD completo atinge erros muito menores nos mesmos horizontes,
+identificamos o erro restante do SGD como um piso de ruído em tempo finito.
+O controle afasta a falta de atualizações como explicação para esse erro.
+Na aproximação local com passo quase constante, a escala do erro
+quadrático médio é $\alpha_{T_B-1}\sigma^2(\vect{w}^{\star})/B$,
+com fatores que dependem da Hessiana. Os valores dessa escala são
+\[0{,}005261331077,\quad0{,}003617782063,\quad0{,}001608238398.\]
+Para a média $\bar d_B$ e o desvio populacional $s_B$ da tabela, calculamos
+\[
+r_B=\frac{\bar d_B^2+s_B^2}{\alpha_{T_B-1}\sigma^2(\vect{w}^{\star})/B},
+\qquad (r_1,r_2,r_6)=(0{,}504597288,0{,}500716869,0{,}483983026).
+\]
+Estimamos o piso de ruído pela aproximação local
+\[
+\mathbb{E}\norm{\vect{e}}_2^2
+\approx c\,\frac{\alpha\sigma^2(\vect{w}^{\star})}{B},
+\qquad c\approx\frac12,
+\]
+coerente com os autovalores de $\mat{X}\T\mat{X}/N$ em
+$[0{,}89\,;\,1{,}11]$. A escala é do erro quadrático, enquanto a tabela
+mostra distâncias.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{q6_sgd_minibatch.png}
+\caption{Distância ao ótimo por época para $B\in\{1,2,6\}$.
+As linhas mostram a média de $200$ repetições e as faixas mostram um desvio padrão para cada lado.}
+\label{fig:q6-sgd-minibatch}
+\end{figure}
+
+Mesmo com $B=6$, o sorteio com reposição permite exemplos repetidos, portanto a variância permanece positiva.
+Em $20\,000$ lotes por tamanho, no ponto $\vect{w}=\vect{0}$,
+o maior erro relativo entre a variância empírica e $\sigma^2/B$ é $0{,}423434826252\%$.
+
+\paragraph{E.2 --- Comparação de métodos na quadrática com $\kappa = 100$.}
+Como \(\nabla f(\vect{w})=\mat{H}\vect{w}\), o GD obedece a
+\[
+\vect{w}_{t+1}=(\mat{I}-\alpha\mat{H})\vect{w}_t.
+\]
+Em uma base de autovetores da Hessiana, cada componente é multiplicada
+por \(1-\alpha\lambda_i\). O pior fator de contração é \(q(\alpha)=\max_i|1-\alpha\lambda_i|\).
+Para autovalores entre \(\lambda_{\min}\) e \(\lambda_{\max}\),
+o máximo ocorre em uma extremidade. Minimizamos esse máximo igualando as duas amplitudes com sinais opostos:
+\begin{align*}
+1-\alpha^{\star}\lambda_{\min} &=-(1-\alpha^{\star}\lambda_{\max}),\\
+2&=\alpha^{\star}(\lambda_{\max}+\lambda_{\min}),\\
+\alpha^{\star}&=\frac2{\lambda_{\max}+\lambda_{\min}}=\frac2{101},\\
+q(\alpha^{\star}) &=1-\frac{2\lambda_{\min}}{\lambda_{\max}+\lambda_{\min}}
+=\frac{\kappa-1}{\kappa+1}=\frac{99}{101}.
+\end{align*}
+Aqui os dois fatores têm o mesmo módulo: \(1-100\alpha^{\star}=-99/101\) e
+\(1-\alpha^{\star}=99/101\). Portanto,
+\[
+\vect{w}_t=\begin{bmatrix}10(-99/101)^t\\10(99/101)^t\end{bmatrix}, \qquad
+\norm{\vect{w}_t}_2=\sqrt{10^2+10^2}\left(\frac{99}{101}\right)^t.
+\]
+Para atingir o critério estrito, tomamos logaritmos. Como \(\ln(99/101)<0\), a divisão inverte a desigualdade:
+\[
+\left(\frac{99}{101}\right)^t\norm{\vect{w}_0}_2<10^{-6} \iff t>\frac{\ln(10^{-6}/\sqrt{200})}{\ln(99/101)}
+\approx823{,}206020.
+\]
+O teto desse quociente não inteiro dá a primeira atualização admissível.
+\begin{equation}\label{eq:q6-e2}
+\boxed{\alpha^{\star}=\frac2{101},\qquad q=\frac{99}{101},\qquad T_{\mathrm{GD}}=
+\left\lceil\frac{\ln(10^{-6}/\sqrt{200})}{\ln(99/101)}\right\rceil=824.}
+\end{equation}
+\begin{table}[htbp]
+\centering\small
+\caption{Atualizações necessárias para $\norm{\vect{w}_t}_2<10^{-6}$,
+partindo de $(10,10)\T$.}
+\label{tab:q6-otimizadores}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.43\linewidth}rr@{}}
+\toprule
+Método & Hiperparâmetros & Atualizações & Norma final\\
+\midrule
+GD & $\alpha=2/101$ & 824 & $9{,}84245\times10^{-7}$\\
+Polyak & $\alpha=0{,}01$, $\beta=0{,}9$ & 302 & $9{,}89553\times10^{-7}$\\
+Nesterov & $\alpha=0{,}01$, $\beta=0{,}9$ & 209 & $9{,}16511\times10^{-7}$\\
+RMSProp & $\alpha=0{,}01$, $\beta_2=0{,}9$, $\epsilon=10^{-8}$ & 1067 & $8{,}5978\times10^{-7}$\\
+Adam & $\alpha=0{,}1$, $\beta_1=0{,}9$, $\beta_2=0{,}999$, $\epsilon=10^{-8}$ & 353 & $1{,}36487\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na Figura~\ref{fig:q6-otimizadores}, o GD ziguezagueia porque a
+componente \(w_1\) troca de sinal a cada atualização.
+Polyak mantém oscilações nas duas direções, com as \(103\) e \(8\)
+trocas medidas em C.3, mas reduz a norma em menos passos.
+Em \(w_1\), o NAG não oscila porque \(\alpha h_1=1\) (C.3).
+Em \(w_2\), atravessa o mínimo com \(5\) trocas. As perdas de Polyak e Nesterov oscilam junto dessas trajetórias.
+A normalização do RMSProp produz passos aproximadamente proporcionais
+a $-\alpha\sgn(g_i)$ e remove o ziguezague na direção íngreme.
+O Adam combina essa normalização com a inércia da média móvel,
+com $\beta_1=0{,}9$. O painel à direita mostra a norma dos parâmetros
+dos dois métodos ao longo das atualizações.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{q6_otimizadores.png}
+\caption{Perda por atualização, trajetórias de GD, Polyak e Nesterov,
+e norma dos parâmetros de RMSProp e Adam por iteração.}
+\label{fig:q6-otimizadores}
+\end{figure}
+
+\paragraph{E.3 --- Adam versus Newton.}
+Para \(\mat{H}\succ0\), a condição de estacionariedade \(\mat{H}\vect{w}^{\star}=\vect{0}\) implica
+\(\vect{w}^{\star}=\vect{0}\), pois a Hessiana é invertível.
+Expandimos diretamente a quadrática em torno de \(\vect{w}\):
+\begin{align*}
+f(\vect{w}+\vect{p}) &=\frac12(\vect{w}+\vect{p})\T\mat{H}(\vect{w}+\vect{p})\\
+&=f(\vect{w})+\nabla f(\vect{w})\T\vect{p} +\frac12\vect{p}\T\mat{H}\vect{p}.
+\end{align*}
+Usamos a simetria de $\mat{H}$. A expansão de Taylor é exata porque
+as derivadas de ordem superior se anulam~\cite{q6:mml}, cap.~5,
+seção~5.8, pp.~165--167.
+Derivando o modelo quadrático em relação a \(\vect{p}\), a condição de mínimo é
+\[
+\nabla f(\vect{w})+\mat{H}\vect{p}=\vect{0} \iff\vect{p}=-\mat{H}^{-1}\nabla f(\vect{w}).
+\]
+Como o modelo coincide com a função e a Hessiana é definida positiva,
+esse passo minimiza a própria função. Substituindo o gradiente,
+\begin{equation}\label{eq:q6-e3}
+\boxed{\vect{w}_1=\vect{w}_0-\mat{H}^{-1}\mat{H}\vect{w}_0 =\vect{w}_0-\vect{w}_0=\vect{0}=\vect{w}^{\star}.}
+\end{equation}
+Em aritmética exata, a identidade vale para toda Hessiana definida
+positiva, independentemente do ponto inicial e do número de condição.
+Newton atinge a origem em uma atualização, enquanto Adam precisa de $353$ para satisfazer o critério de parada.
+
+\subsection{Verificação numérica}
+\label{sec:q6-verificacao}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Referências analíticas e valores calculados pelo script.}
+\label{tab:q6-verificacao}
+\begin{tabular}{lll}
+\toprule
+Quantidade & Valor analítico & Valor do script\\
+\midrule
+$\mathbb{E}[\vect{g}_B(\vect{0})]$, $B=1,2,3$ & $\nabla\mathcal{L}(\vect{0})$ & $\begin{pmatrix}-3{,}01666667\\-1{,}20172310\\0{,}01679116\end{pmatrix}$\\
+$\operatorname{Var}(\vect{g}_1(\vect{0}))$ & $\sigma^2$ & $24{,}057139089$\\
+$\operatorname{Var}(\vect{g}_2(\vect{0}))$ & $\sigma^2/2$ & $12{,}028569544$\\
+$\operatorname{Var}(\vect{g}_3(\vect{0}))$ & $\sigma^2/3$ & $8{,}019046363$\\
+Momento constante, fator limite & $1/(1-0{,}9)=10$ & $10{,}0000000000$\\
+Momento alternado, fator limite & $1/(1+0{,}9)$ & $0{,}526315789474$\\
+Raízes de Polyak, módulo & $\sqrt{0{,}9}$ & $0{,}94868330$\\
+GD, atualizações & $\lceil823{,}206020\rceil$ & $824$\\
+Newton, primeira atualização & $(0,0)\T$ & $(0,0)\T$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executamos \cod{uv run python src/questao6.py} na raiz do projeto,
+com Python 3.12 e as dependências de \cod{uv.lock}.
+As verificações algébricas usam tolerância absoluta $10^{-12}$ e relativa
+nula, incluindo a enumeração dos $6$, $36$ e $216$ lotes ordenados em A.1.
+O teste Monte Carlo do Adam usa a tolerância estatística indicada em D.2.
+As figuras são geradas por Matplotlib, e os cálculos usam NumPy.
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 6}
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{q6:mml}
+DEISENROTH, Marc Peter; FAISAL, A. Aldo; ONG, Cheng Soon. \emph{Mathematics for Machine Learning}.
+Cambridge: Cambridge University Press, 2020.
+Versão consultada: PDF do projeto, revisão de 15 de janeiro de 2024.
+Cap.~3, seção~3.8.2, pp.~85--87. Cap.~5, seção~5.8, pp.~165--167. Cap.~7, seções~7.1.1--7.1.3, pp.~229--233.
+A paginação corresponde às páginas impressas do livro. Disponível em: \url{https://mml-book.com/}.
+Acesso em: 20 nov. 2026.
+
+\bibitem{q6:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026. Questão 6, partes A--E e rubrica de avaliação.
+Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 20 nov. 2026.
+\end{thebibliography}
+\endgroup

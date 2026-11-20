@@ -1,0 +1,149 @@
+% ============================================================================
+%  Projeto Final — Álgebra Linear e Otimização para Machine Learning
+%  IC/UNICAMP — 2º Semestre de 2026
+%  Template de relatório técnico (compilar com pdfLaTeX no Overleaf)
+% ============================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- idioma/fonte
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------------------------------------------------------------- página
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Projeto Final — Álgebra Linear e Otimização para ML}
+\rhead{IC/UNICAMP}
+\cfoot{\thepage}
+\setlength{\headheight}{14pt}
+
+% ---------------------------------------------------------------- matemática
+\usepackage{amsmath, amssymb, amsthm, mathtools}
+\usepackage{bm}
+\usepackage[locale=DE]{siunitx}   % vírgula decimal: \num{3,285}
+\allowdisplaybreaks
+
+% ---------------------------------------------------------------- tabelas/figuras
+\usepackage{graphicx}
+\graphicspath{{../figuras/}{figuras/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% ---------------------------------------------------------------- código
+\usepackage{xcolor}
+\usepackage{listings}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{green!45!black}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left, numberstyle=\tiny\color{gray},
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, showstringspaces=false,
+  tabsize=4, columns=fullflexible, keepspaces=true,
+  % acentos dentro do código (pdfLaTeX). Evite símbolos como ≈, —, ∉ no .py
+  extendedchars=true, inputencoding=utf8,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {à}{{\`a}}1 {ã}{{\~a}}1 {õ}{{\~o}}1 {â}{{\^a}}1 {ê}{{\^e}}1
+           {ô}{{\^o}}1 {ç}{{\c{c}}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ç}{{\c{C}}}1 {Ã}{{\~A}}1
+}
+
+\newcommand{\cod}[1]{\lstinline[language={},basicstyle=\ttfamily\small]|#1|}
+
+% ---------------------------------------------------------------- teoremas
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicao}[teorema]{Proposição}
+\newtheorem{lema}[teorema]{Lema}
+\theoremstyle{definition}
+\newtheorem{definicao}[teorema]{Definição}
+\theoremstyle{remark}
+\newtheorem*{obs}{Observação}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+% ---------------------------------------------------------------- links
+\usepackage[colorlinks=true, linkcolor=blue!60!black,
+            citecolor=blue!60!black, urlcolor=blue!60!black]{hyperref}
+\usepackage[brazilian,capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------- notação
+% Notação do enunciado: vetores coluna em negrito, matrizes maiúsculas em negrito
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\inner}[2]{\left\langle #1, #2 \right\rangle}
+\DeclareMathOperator{\Col}{Col}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Bcal}{\mathcal{B}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\xnovo}{\vect{x}_{\text{novo}}}
+
+% ============================================================================
+\begin{document}
+
+% ---------------------------------------------------------------- capa
+\begin{titlepage}
+  \centering
+  {\large Instituto de Computação --- UNICAMP\par}
+  \vspace{0.5cm}
+  {\large Álgebra Linear e Otimização para Aprendizado de Máquina\par}
+  {\normalsize Prof.\ Marcos Medeiros Raimundo --- 2º Semestre de 2026\par}
+  \vspace{3cm}
+  {\LARGE\bfseries Projeto Final\par}
+  \vspace{0.4cm}
+  {\Large Fundamentos Algébricos, Geometria de Perda,\\
+          Análise Espectral e Dinâmica de Otimização\par}
+  \vspace{2cm}
+  {\large Relatório Técnico\par}
+  \vfill
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Integrante} & \textbf{RA} \\
+    \midrule
+    João Deltregia Martinelli & 248342 \\
+    Michel Pereira Fernandes & 173766 \\
+    Pedro Benetton & 185566 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1.5cm}
+
+  {Campinas, \today\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------- conteúdo
+\input{secoes/00_introducao}
+\input{secoes/q1}
+\input{secoes/q2}
+\input{secoes/q3}
+\input{secoes/q4}
+\input{secoes/q5}
+\input{secoes/q6}
+\input{secoes/bonus}
+\input{secoes/uso_ia}
+
+\appendix
+\input{secoes/apendice_codigo}
+
+\end{document}

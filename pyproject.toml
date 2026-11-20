@@ -1,0 +1,10 @@
+[project]
+name = "algebra-otimizacao-projeto"
+version = "0.1.0"
+description = "Projeto final de Álgebra Linear e Otimização para Machine Learning — IC/UNICAMP"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy>=1.26", "matplotlib>=3.8"]
+
+[dependency-groups]
+dev = ["ipykernel>=6.29", "jupyterlab>=4.1"]

@@ -1,0 +1,459 @@
+\section{Questão 3: Projeção Ortogonal, Teorema Espectral e SVD}
+\label{sec:q3}
+
+Consideramos os dados da Questão 3 do enunciado~\cite{q3:enunciado}:
+\[
+\Acal=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}, \qquad \vect{y}_{\Acal}=\begin{bmatrix}4\\1\\1\end{bmatrix}.
+\]
+Usamos o produto interno euclidiano e $\kappa$ na norma espectral.
+A conferência numérica está em \cod{src/questao3.py}, com tolerância absoluta $10^{-12}$ (seção~\ref{sec:q3-verificacao}).
+
+\subsection{Parte A: Projeção ortogonal, equações normais e complemento ortogonal}
+
+\paragraph{A.1 --- $\vect{y}_{\Acal} \notin \Col(\Acal)$ e equações normais.}
+Pela definição de espaço gerado pelas colunas,
+\[
+\Col(\Acal)=\left\{ \alpha\begin{bmatrix}1\\0\\1\end{bmatrix} +\beta\begin{bmatrix}1\\1\\0\end{bmatrix}:
+\alpha,\beta\in\R\right\}.
+\]
+Escrevemos um vetor \(\vect{v}\) dessa combinação como
+\[
+\vect{v}=\begin{bmatrix}\alpha+\beta\\\beta\\\alpha\end{bmatrix} \quad\Longrightarrow\quad
+v_2=\beta,\quad v_3=\alpha,\quad v_1=\alpha+\beta=v_3+v_2.
+\]
+Logo, \(v_1-v_2-v_3=0\). A recíproca também vale: se essa igualdade é
+satisfeita, a escolha \(\alpha=v_3\), \(\beta=v_2\) recupera as três
+entradas de \(\vect{v}\). Para o alvo, obtemos
+\[
+4-1-1=2\ne0, \qquad\text{portanto}\qquad \vect{y}_{\Acal}\notin\Col(\Acal).
+\]
+A condição de ortogonalidade do resíduo fornece as equações normais:
+\[
+\Acal\T(\vect{y}_{\Acal}-\Acal\hat{\vect{w}})=\vect{0} \quad\Longleftrightarrow\quad
+\Acal\T\Acal\hat{\vect{w}}=\Acal\T\vect{y}_{\Acal}.
+\]
+Essa construção segue Deisenroth, Faisal e Ong~\cite{q3:mml}, \emph{Mathematics for
+Machine Learning}, cap.~3, seção~3.8.2, pp.~85--87.
+\begin{align*}
+\Acal\T\Acal &=\begin{bmatrix}1&0&1\\1&1&0\end{bmatrix} \begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}\\
+&=\begin{bmatrix} 1\cdot1+0\cdot0+1\cdot1&1\cdot1+0\cdot1+1\cdot0\\
+1\cdot1+1\cdot0+0\cdot1&1\cdot1+1\cdot1+0\cdot0
+\end{bmatrix}
+=\begin{bmatrix}2&1\\1&2\end{bmatrix},\\
+\Acal\T\vect{y}_{\Acal} &=\begin{bmatrix}1&0&1\\1&1&0\end{bmatrix} \begin{bmatrix}4\\1\\1\end{bmatrix}
+=\begin{bmatrix}4+0+1\\4+1+0\end{bmatrix} =\begin{bmatrix}5\\5\end{bmatrix}.
+\end{align*}
+\begin{equation}\label{eq:q3-a1}
+\boxed{\begin{gathered} \Col(\Acal)=\{\vect{v}\in\R^3:v_1-v_2-v_3=0\},
+\qquad\vect{y}_{\Acal}\notin\Col(\Acal),\\
+\begin{bmatrix}2&1\\1&2\end{bmatrix}\hat{\vect{w}}
+=\begin{bmatrix}5\\5\end{bmatrix}.
+\end{gathered}}
+\end{equation}
+
+\paragraph{A.2 --- Solução $\hat{\vect{w}}$ e projeção $\hat{\vect{y}}$.}
+Substituímos \(E_1\) por \(2E_2-E_1\), o que elimina \(\hat w_1\):
+\begin{align*}
+E_1:&\quad 2\hat w_1+\hat w_2=5,\\
+E_2:&\quad \hat w_1+2\hat w_2=5,\\
+2E_2-E_1:&\quad (2\hat w_1+4\hat w_2)-(2\hat w_1+\hat w_2)=10-5,\\
+&\quad 3\hat w_2=5 \quad\Longrightarrow\quad \hat w_2=\frac53.
+\end{align*}
+Substituindo esse valor na equação original \(E_1\), encontramos
+\[
+2\hat w_1+\frac53=5 \quad\Longrightarrow\quad 2\hat w_1=\frac{15-5}{3}=\frac{10}{3}
+\quad\Longrightarrow\quad \hat w_1=\frac53.
+\]
+Aplicamos a matriz de design:
+\[
+\hat{\vect{y}}=\Acal\hat{\vect{w}} =\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}
+ \begin{bmatrix}5/3\\5/3\end{bmatrix} =\begin{bmatrix}5/3+5/3\\0+5/3\\5/3+0\end{bmatrix}.
+\]
+\begin{equation}\label{eq:q3-a2}
+\boxed{\hat{\vect{w}}=\begin{bmatrix}5/3\\5/3\end{bmatrix},
+\qquad\hat{\vect{y}}=\begin{bmatrix}10/3\\5/3\\5/3\end{bmatrix}.}
+\end{equation}
+
+\paragraph{A.3 --- Resíduo e decomposição $\R^3 = \Col(\Acal) \oplus \Col(\Acal)^{\perp}$.}
+Subtraindo a projeção do alvo, obtemos
+\[
+\hat{\vect{e}}=\vect{y}_{\Acal}-\hat{\vect{y}} =\begin{bmatrix}4-10/3\\1-5/3\\1-5/3\end{bmatrix}
+=\begin{bmatrix}2/3\\-2/3\\-2/3\end{bmatrix} =\frac23\begin{bmatrix}1\\-1\\-1\end{bmatrix}.
+\]
+O resíduo é múltiplo do vetor normal ao plano obtido em A.1. Verificamos sua ortogonalidade com cada coluna:
+\[
+\Acal\T\hat{\vect{e}} =\begin{bmatrix}1&0&1\\1&1&0\end{bmatrix} \begin{bmatrix}2/3\\-2/3\\-2/3\end{bmatrix}
+=\begin{bmatrix}2/3+0-2/3\\2/3-2/3+0\end{bmatrix} =\begin{bmatrix}0\\0\end{bmatrix}.
+\]
+Como qualquer vetor de \(\Col(\Acal)\) é uma combinação das colunas,
+o resíduo é ortogonal a todo esse espaço. As colunas são independentes:
+\(\Acal\vect{w}=\vect{0}\) exige \(w_2=0\) pela segunda linha e
+\(w_1=0\) pela terceira. Assim, \(\Col(\Acal)\) tem dimensão \(2\),
+e seu complemento ortogonal tem dimensão \(1\).
+Se \(\vect{z}\) pertence à interseção desses espaços, então é ortogonal
+a si mesmo: \(\norm{\vect{z}}_2^2=\vect{z}\T\vect{z}=0\), de onde \(\vect{z}=\vect{0}\). Portanto,
+\[
+\R^3=\Col(\Acal)\oplus\Col(\Acal)^\perp.
+\]
+Para provar a unicidade, supomos \(\vect{y}_{\Acal}=\vect{a}+\vect{b}=\vect{a}'+\vect{b}'\),
+com \(\vect{a},\vect{a}'\in\Col(\Acal)\) e \(\vect{b},\vect{b}'\in\Col(\Acal)^\perp\). Subtraindo,
+\[
+\vect{a}-\vect{a}'=\vect{b}'-\vect{b} \in\Col(\Acal)\cap\Col(\Acal)^\perp=\{\vect{0}\},
+\]
+logo \(\vect{a}=\vect{a}'\) e \(\vect{b}=\vect{b}'\). Para qualquer \(\vect{w}\), escrevemos
+\[
+\vect{y}_{\Acal}-\Acal\vect{w} =\hat{\vect{e}}+\Acal(\hat{\vect{w}}-\vect{w}).
+\]
+A ortogonalidade anula o termo cruzado na expansão da norma. Pela identidade de Pitágoras,
+\begin{align*}
+\norm{\vect{y}_{\Acal}-\Acal\vect{w}}_2^2 &=\norm{\hat{\vect{e}}}_2^2
++2\hat{\vect{e}}\T\Acal(\hat{\vect{w}}-\vect{w}) +\norm{\Acal(\hat{\vect{w}}-\vect{w})}_2^2\\
+&=\norm{\hat{\vect{e}}}_2^2 +\norm{\Acal(\hat{\vect{w}}-\vect{w})}_2^2 \ge\norm{\hat{\vect{e}}}_2^2
+=\frac49+\frac49+\frac49=\frac43.
+\end{align*}
+\begin{equation}\label{eq:q3-a3}
+\boxed{\begin{gathered} \vect{y}_{\Acal}
+=\underbrace{\begin{bmatrix}10/3\\5/3\\5/3\end{bmatrix}}_{\hat{\vect{y}}\in\Col(\Acal)}
++\underbrace{\begin{bmatrix}2/3\\-2/3\\-2/3\end{bmatrix}}_{\hat{\vect{e}}\in\Col(\Acal)^\perp},\\
+\min_{\vect{w}\in\R^2}\norm{\vect{y}_{\Acal}-\Acal\vect{w}}_2 =\frac{2}{\sqrt3}.
+\end{gathered}}
+\end{equation}
+
+\subsection{Parte B: Teorema espectral, autovalores e definitude positiva}
+
+\paragraph{B.1 --- Decomposição espectral de $\mat{S} = \Acal\T\Acal$.}
+O produto calculado em A.1 fornece
+\[
+\mat{S}=\Acal\T\Acal=\begin{bmatrix}2&1\\1&2\end{bmatrix}.
+\]
+O polinômio característico é
+\begin{align*}
+\det(\mat{S}-\lambda\mat{I}_2) &=\det\begin{bmatrix}2-\lambda&1\\1&2-\lambda\end{bmatrix} =(2-\lambda)^2-1\\
+&=\lambda^2-4\lambda+3 =(\lambda-3)(\lambda-1).
+\end{align*}
+As raízes são \(\lambda_1=3\) e \(\lambda_2=1\). Para \(\lambda_1=3\), resolvemos
+\[
+\begin{bmatrix}-1&1\\1&-1\end{bmatrix}
+\begin{bmatrix}a\\b\end{bmatrix}=\vect{0}
+\quad\Longleftrightarrow\quad b=a.
+\]
+Escolhemos \((a,b)=(1,1)\), cuja norma é \(\sqrt{1^2+1^2}=\sqrt2\). Para \(\lambda_2=1\), o sistema é
+\[
+\begin{bmatrix}1&1\\1&1\end{bmatrix}
+\begin{bmatrix}a\\b\end{bmatrix}=\vect{0}
+\quad\Longleftrightarrow\quad b=-a.
+\]
+Escolhemos \((a,b)=(1,-1)\), também de norma \(\sqrt2\). Normalizamos e reunimos os vetores:
+\[
+\vect{q}_1=\frac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},
+\quad\vect{q}_2=\frac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},
+\quad\mat{Q}=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix},
+\quad\boldsymbol{\Lambda}=\begin{bmatrix}3&0\\0&1\end{bmatrix}.
+\]
+Pelo Teorema Espectral Real, uma matriz real simétrica admite uma base
+ortonormal de autovetores e tem autovalores reais
+(Deisenroth, Faisal e Ong~\cite{q3:mml}, cap.~4, seção~4.2, Teorema~4.15, p.~111).
+Multiplicando, obtemos
+\begin{align*}
+\mat{Q}\T\mat{Q} &=\frac12\begin{bmatrix}1+1&1-1\\1-1&1+1\end{bmatrix} =\mat{I}_2,\\
+\mat{Q}\boldsymbol{\Lambda}\mat{Q}\T &=\frac12\begin{bmatrix}3&1\\3&-1\end{bmatrix}
+\begin{bmatrix}1&1\\1&-1\end{bmatrix}
+=\frac12\begin{bmatrix}3+1&3-1\\3-1&3+1\end{bmatrix} =\begin{bmatrix}2&1\\1&2\end{bmatrix}.
+\end{align*}
+\begin{equation}\label{eq:q3-b1}
+\boxed{\mat{S}=\mat{Q}\boldsymbol{\Lambda}\mat{Q}\T, \qquad\mat{Q}\T\mat{Q}=\mat{I}_2,
+\qquad (\lambda_1,\lambda_2)=(3,1).}
+\end{equation}
+
+\paragraph{B.2 --- $\mat{S}$ é definida positiva.}
+Para \(\vect{w}=(w_1,w_2)\T\), desenvolvemos
+\begin{align*}
+\vect{w}\T\mat{S}\vect{w} &=\begin{bmatrix}w_1&w_2\end{bmatrix}
+\begin{bmatrix}2w_1+w_2\\w_1+2w_2\end{bmatrix}\\
+&=2w_1^2+2w_1w_2+2w_2^2 =(w_1+w_2)^2+w_1^2+w_2^2>0 \quad(\vect{w}\ne\vect{0}).
+\end{align*}
+A desigualdade é estrita porque \(w_1^2+w_2^2>0\) para um vetor não nulo.
+Pela decomposição espectral, definimos \(\vect{z}=\mat{Q}\T\vect{w}\).
+Como \(\mat{Q}\) é invertível, \(\vect{z}\ne\vect{0}\) se \(\vect{w}\ne\vect{0}\), e
+\[
+\vect{w}\T\mat{S}\vect{w} =\vect{z}\T\boldsymbol{\Lambda}\vect{z} =3z_1^2+z_2^2>0.
+\]
+\begin{equation}\label{eq:q3-b2}
+\boxed{\mat{S}\succ0, \qquad \lambda_1=3>0,\quad\lambda_2=1>0.}
+\end{equation}
+
+\paragraph{B.3 --- Números de condição e $\kappa(\mat{S}) = \kappa(\Acal)^2$.}
+Consideramos primeiro uma matriz real qualquer \(\mat{X}\in\R^{m\times n}\),
+com \(m\ge n\) e posto \(n\). Sua SVD reduzida é \(\mat{X}=\mat{U}_X\boldsymbol{\Sigma}_X\mat{V}_X\T\),
+com \(\mat{U}_X\T\mat{U}_X=\mat{I}_n\), \(\mat{V}_X\T\mat{V}_X=\mat{I}_n\) e valores singulares positivos.
+Transpondo o produto e usando a ortonormalidade, obtemos
+\begin{align*}
+\mat{X}\T\mat{X} &=(\mat{U}_X\boldsymbol{\Sigma}_X\mat{V}_X\T)\T (\mat{U}_X\boldsymbol{\Sigma}_X\mat{V}_X\T)\\
+&=\mat{V}_X\boldsymbol{\Sigma}_X\T \mat{U}_X\T\mat{U}_X\boldsymbol{\Sigma}_X\mat{V}_X\T\\
+&=\mat{V}_X\boldsymbol{\Sigma}_X^2\mat{V}_X\T.
+\end{align*}
+Como \(\boldsymbol{\Sigma}_X\) é diagonal, essa é uma decomposição
+espectral e \(\lambda_i(\mat{X}\T\mat{X})=\sigma_i(\mat{X})^2\)
+(Deisenroth, Faisal e Ong~\cite{q3:mml}, cap.~4, seção~4.5.2, p.~123). Assim,
+\[
+\kappa(\mat{X}\T\mat{X}) =\frac{\lambda_{\max}(\mat{X}\T\mat{X})} {\lambda_{\min}(\mat{X}\T\mat{X})}
+=\frac{\sigma_{\max}(\mat{X})^2}{\sigma_{\min}(\mat{X})^2}
+=\left(\frac{\sigma_{\max}(\mat{X})}{\sigma_{\min}(\mat{X})}\right)^2 =\kappa(\mat{X})^2.
+\]
+Aplicando aos autovalores de \(\mat{S}\), encontramos \(\sigma_1=\sqrt3\) e \(\sigma_2=\sqrt1=1\). Portanto,
+\begin{equation}\label{eq:q3-b3}
+\boxed{\kappa(\mat{S})=\frac31=3, \qquad\kappa(\Acal)=\frac{\sqrt3}{1}=\sqrt3,
+\qquad\kappa(\mat{S})=\kappa(\Acal)^2.}
+\end{equation}
+
+Para comparar os métodos em um sistema mais mal condicionado, usamos
+$\mat{A}_\epsilon=\bigl[\begin{smallmatrix}1&1\\\epsilon&0\\0&\epsilon\end{smallmatrix}\bigr]$
+e $\vect{y}=\mat{A}_\epsilon(1,1)\T$. A tabela apresenta os erros
+relativos dos pesos calculados pelo script nesta execução:
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+$\epsilon$ & $\kappa(\mat{A}_\epsilon)$ & Equações normais & \cod{lstsq} & QR \\
+\midrule
+$10^{-4}$ & $14142{,}1356591$ & $5{,}55111517864\times10^{-9}$ & $4{,}4408920985\times10^{-16}$ & $2{,}22044604925\times10^{-16}$ \\
+$10^{-6}$ & $1414213{,}56237$ & $0$ & $3{,}51083346858\times10^{-16}$ & $2{,}22044604925\times10^{-16}$ \\
+$10^{-8}$ & $141421356{,}237$ & singular & $3{,}51083346858\times10^{-16}$ & $0$ \\
+\bottomrule\end{tabular}\end{center}
+Para $\epsilon=10^{-8}$, a matriz de Gram calculada é singular; QR e
+\cod{lstsq} ainda recuperam os pesos. Esses resultados dependem da
+precisão e da plataforma. A matriz original é bem condicionada, com
+$\kappa(\Acal)=\sqrt3$, diferentemente desse exemplo.
+Nela, a diferença entre \cod{solve} e \cod{lstsq} fica abaixo de $10^{-15}$.
+
+\subsection{Parte C: SVD reduzida}
+
+\paragraph{C.1 --- Construção de $\mat{U}$, $\mat{\Sigma}$, $\mat{V}$.}
+Pela relação \(\sigma_i=\sqrt{\lambda_i}\), usamos \(\sigma_1=\sqrt3\), \(\sigma_2=1\) e \(\mat{V}=\mat{Q}\).
+Calculamos cada imagem normalizada, conforme Deisenroth, Faisal e Ong~\cite{q3:mml},
+cap.~4, seção~4.5.2, pp.~123--124:
+\begin{align*}
+\vect{u}_1 &=\frac{\Acal\vect{v}_1}{\sigma_1} =\frac1{\sqrt3\sqrt2} \begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}
+ \begin{bmatrix}1\\1\end{bmatrix} =\frac1{\sqrt6}\begin{bmatrix}1+1\\0+1\\1+0\end{bmatrix}
+=\frac1{\sqrt6}\begin{bmatrix}2\\1\\1\end{bmatrix},\\
+\vect{u}_2 &=\frac{\Acal\vect{v}_2}{\sigma_2} =\frac1{1\sqrt2} \begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}
+ \begin{bmatrix}1\\-1\end{bmatrix} =\frac1{\sqrt2}\begin{bmatrix}1-1\\0-1\\1+0\end{bmatrix}
+=\frac1{\sqrt2}\begin{bmatrix}0\\-1\\1\end{bmatrix}.
+\end{align*}
+Os produtos internos são
+\[
+\vect{u}_1\T\vect{u}_1=\frac{4+1+1}{6}=1, \quad\vect{u}_2\T\vect{u}_2=\frac{0+1+1}{2}=1,
+\quad\vect{u}_1\T\vect{u}_2=\frac{0-1+1}{\sqrt{12}}=0.
+\]
+Logo, \(\mat{U}\T\mat{U}=\mat{I}_2\). Como \(\Acal\vect{v}_i=\sigma_i\vect{u}_i\), reunimos as duas colunas
+em \(\Acal\mat{V}=\mat{U}\boldsymbol{\Sigma}\) e multiplicamos à
+direita por \(\mat{V}\T\), usando \(\mat{V}\mat{V}\T=\mat{I}_2\).
+\begin{equation}\label{eq:q3-c1}
+\boxed{\begin{gathered} \Acal=\mat{U}\boldsymbol{\Sigma}\mat{V}\T,\\
+\mat{U}=\begin{bmatrix} 2/\sqrt6&0\\1/\sqrt6&-1/\sqrt2\\1/\sqrt6&1/\sqrt2
+\end{bmatrix},\quad
+\boldsymbol{\Sigma}=\begin{bmatrix}\sqrt3&0\\0&1\end{bmatrix},\quad
+\mat{V}=\frac1{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
+\end{gathered}}
+\end{equation}
+
+\paragraph{C.2 --- Expansão em matrizes de posto 1.}
+Como \(\sqrt3/(\sqrt6\sqrt2)=1/2\), temos
+\begin{align*}
+\sigma_1\vect{u}_1\vect{v}_1\T &=\frac12\begin{bmatrix} 2\cdot1&2\cdot1\\1\cdot1&1\cdot1\\1\cdot1&1\cdot1
+\end{bmatrix}
+=\begin{bmatrix}1&1\\1/2&1/2\\1/2&1/2\end{bmatrix},\\
+\sigma_2\vect{u}_2\vect{v}_2\T &=\frac12\begin{bmatrix}
+0\cdot1&0\cdot(-1)\\(-1)\cdot1&(-1)\cdot(-1)\\1\cdot1&1\cdot(-1)
+\end{bmatrix}
+=\begin{bmatrix}0&0\\-1/2&1/2\\1/2&-1/2\end{bmatrix}.
+\end{align*}
+Cada termo tem posto um. Somando,
+\[
+\sum_{i=1}^{2}\sigma_i\vect{u}_i\vect{v}_i\T =\begin{bmatrix} 1+0&1+0\\1/2-1/2&1/2+1/2\\1/2+1/2&1/2-1/2
+\end{bmatrix}.
+\]
+\begin{equation}\label{eq:q3-c2}
+\boxed{\Acal=\sigma_1\vect{u}_1\vect{v}_1\T +\sigma_2\vect{u}_2\vect{v}_2\T
+=\begin{bmatrix}1&1\\0&1\\1&0\end{bmatrix}.}
+\end{equation}
+
+\subsection{Parte D: Baixo posto, Eckart--Young--Mirsky e decomposição polar}
+
+\paragraph{D.1 --- Melhor aproximação de posto 1.}
+Como \(\sigma_1=\sqrt3>1=\sigma_2\), conservamos o primeiro termo de C.2:
+\[
+\hat{\Acal}^{(1)} =\sigma_1\vect{u}_1\vect{v}_1\T =\frac{\sqrt3}{\sqrt6\sqrt2}
+\begin{bmatrix}2\\1\\1\end{bmatrix}\begin{bmatrix}1&1\end{bmatrix}
+=\frac12\begin{bmatrix}2&2\\1&1\\1&1\end{bmatrix}.
+\]
+As duas colunas são iguais e não nulas, o que confirma o posto um.
+A otimalidade segue de Eckart--Young--Mirsky (D.2).
+\begin{equation}\label{eq:q3-d1}
+\boxed{\hat{\Acal}^{(1)} =\begin{bmatrix}1&1\\1/2&1/2\\1/2&1/2\end{bmatrix}, \qquad\rk(\hat{\Acal}^{(1)})=1.}
+\end{equation}
+
+\paragraph{D.2 --- Erro na norma espectral.}
+Pelo Teorema de Eckart--Young--Mirsky na norma espectral, para uma matriz
+\(\mat{X}\) de posto \(r\), valores singulares em ordem decrescente e
+\(0\le k<r\), a SVD truncada \(\hat{\mat{X}}^{(k)}\) satisfaz
+\[
+\min_{\rk(\mat{B})\le k}\norm{\mat{X}-\mat{B}}_2 =\norm{\mat{X}-\hat{\mat{X}}^{(k)}}_2=\sigma_{k+1}(\mat{X}).
+\]
+Essa versão aparece como Teorema de Eckart--Young em Deisenroth, Faisal e Ong~\cite{q3:mml}, cap.~4, seção~4.6, Teorema~4.25, p.~131.
+Para \(k=1\), o valor previsto é \(\sigma_2=1\). Confirmamos pela subtração:
+\[
+\Acal-\hat{\Acal}^{(1)} =\begin{bmatrix}1-1&1-1\\0-1/2&1-1/2\\1-1/2&0-1/2\end{bmatrix}
+=\begin{bmatrix}0&0\\-1/2&1/2\\1/2&-1/2\end{bmatrix} =\sigma_2\vect{u}_2\vect{v}_2\T.
+\]
+Para qualquer \(\vect{x}\) unitário, Cauchy--Schwarz fornece
+\[
+\norm{\sigma_2\vect{u}_2\vect{v}_2\T\vect{x}}_2 =\sigma_2\norm{\vect{u}_2}_2\,|\vect{v}_2\T\vect{x}|
+\le\sigma_2\norm{\vect{u}_2}_2\norm{\vect{v}_2}_2=1.
+\]
+Escolhendo \(\vect{x}=\vect{v}_2\), atingimos a igualdade, pois
+\(\vect{v}_2\T\vect{v}_2=1\). Pela definição de norma induzida,
+\begin{equation}\label{eq:q3-d2}
+\boxed{\min_{\rk(\mat{B})\le1}\norm{\Acal-\mat{B}}_2 =\norm{\Acal-\hat{\Acal}^{(1)}}_2
+=\sigma_2\norm{\vect{u}_2}_2\norm{\vect{v}_2}_2=1.}
+\end{equation}
+
+\paragraph{D.3 --- Decomposição polar $\Acal = \mat{O}\mat{P}$.}
+Multiplicando as matrizes da SVD, obtemos
+\begin{align*}
+\mat{O}=\mat{U}\mat{V}\T &=\frac1{\sqrt2}
+\begin{bmatrix}
+2/\sqrt6&0\\1/\sqrt6&-1/\sqrt2\\1/\sqrt6&1/\sqrt2
+\end{bmatrix}
+\begin{bmatrix}1&1\\1&-1\end{bmatrix}\\
+&=\begin{bmatrix} 2/\sqrt{12}&2/\sqrt{12}\\
+1/\sqrt{12}-1/2&1/\sqrt{12}+1/2\\
+1/\sqrt{12}+1/2&1/\sqrt{12}-1/2
+\end{bmatrix},\\
+\mat{P}=\mat{V}\boldsymbol{\Sigma}\mat{V}\T &=\frac12\begin{bmatrix}\sqrt3&1\\\sqrt3&-1\end{bmatrix}
+\begin{bmatrix}1&1\\1&-1\end{bmatrix}
+=\frac12\begin{bmatrix}\sqrt3+1&\sqrt3-1\\\sqrt3-1&\sqrt3+1\end{bmatrix}.
+\end{align*}
+A ortonormalidade segue do produto
+\[
+\mat{O}\T\mat{O} =(\mat{U}\mat{V}\T)\T(\mat{U}\mat{V}\T) =\mat{V}\mat{U}\T\mat{U}\mat{V}\T
+=\mat{V}\mat{I}_2\mat{V}\T=\mat{I}_2.
+\]
+A simetria de \(\mat{P}\) segue de
+\[
+\mat{P}\T=(\mat{V}\boldsymbol{\Sigma}\mat{V}\T)\T =\mat{V}\boldsymbol{\Sigma}\T\mat{V}\T
+=\mat{V}\boldsymbol{\Sigma}\mat{V}\T=\mat{P}.
+\]
+Para cada coluna \(\vect{v}_i\) de \(\mat{V}\), usamos
+\(\mat{V}\T\vect{v}_i=\vect{e}_i\), em que \(\vect{e}_i\) é o vetor canônico correspondente:
+\[
+\mat{P}\vect{v}_i =\mat{V}\boldsymbol{\Sigma}\mat{V}\T\vect{v}_i =\mat{V}\boldsymbol{\Sigma}\vect{e}_i
+=\sigma_i\mat{V}\vect{e}_i=\sigma_i\vect{v}_i.
+\]
+Seus autovalores são, portanto, \(\sqrt3\) e \(1\).
+Para \(\vect{z}\ne\vect{0}\), escrevendo \(\vect{c}=\mat{V}\T\vect{z}\), temos
+\[
+\vect{z}\T\mat{P}\vect{z} =\vect{c}\T\boldsymbol{\Sigma}\vect{c} =\sqrt3\,c_1^2+c_2^2>0.
+\]
+Assim, \(\mat{P}\) é definida positiva e, em particular, semidefinida positiva. A reconstrução segue de
+\[
+\mat{O}\mat{P} =\mat{U}\mat{V}\T\mat{V}\boldsymbol{\Sigma}\mat{V}\T =\mat{U}\boldsymbol{\Sigma}\mat{V}\T=\Acal.
+\]
+\begin{equation}\label{eq:q3-d3}
+\boxed{\begin{gathered} \Acal=\mat{O}\mat{P},\qquad\mat{O}\T\mat{O}=\mat{I}_2,\qquad \mat{P}\T=\mat{P}\succ0,\\
+\mat{O}=\begin{bmatrix} 1/\sqrt3&1/\sqrt3\\
+1/(2\sqrt3)-1/2&1/(2\sqrt3)+1/2\\
+1/(2\sqrt3)+1/2&1/(2\sqrt3)-1/2
+\end{bmatrix},\\
+\mat{P}=\frac12\begin{bmatrix}\sqrt3+1&\sqrt3-1\\\sqrt3-1&\sqrt3+1\end{bmatrix}.
+\end{gathered}}
+\end{equation}
+
+Interpretamos \(\mat{P}\) como o esticamento dos vetores nas direções \(\vect{v}_1\) e \(\vect{v}_2\), pelos fatores
+\(\sqrt3\) e \(1\). A segunda direção mantém seu comprimento. Já \(\mat{O}\) é uma isometria de \(\R^2\)
+para o plano \(\Col(\Acal)\subset\R^3\). De fato,
+\[
+(\mat{O}\vect{x})\T(\mat{O}\vect{z}) =\vect{x}\T\mat{O}\T\mat{O}\vect{z}=\vect{x}\T\vect{z},
+\qquad\norm{\mat{O}\vect{x}}_2^2=\vect{x}\T\vect{x}.
+\]
+Preservamos normas e ângulos. A matriz \(\mat{O}\) é \(3\times2\), com
+colunas ortonormais. Completamos essas colunas com um vetor unitário normal ao plano
+para obter uma matriz ortogonal quadrada em \(\R^3\).
+
+O fator \(\mat{O}\) é a matriz com colunas ortonormais mais próxima de \(\Acal\) na norma de Frobenius.
+Para provar isso, tomamos \(\mat{Z}\in\R^{3\times2}\) com \(\mat{Z}\T\mat{Z}=\mat{I}_2\).
+Pela expansão da norma de Frobenius e pela propriedade cíclica do traço,
+\begin{align*}
+\norm{\Acal-\mat{Z}}_F^2 &=\norm{\Acal}_F^2+\norm{\mat{Z}}_F^2-2\tr(\mat{Z}\T\Acal)\\
+&=\norm{\Acal}_F^2+2 -2\sum_{i=1}^{2}\sigma_i\vect{u}_i\T\mat{Z}\vect{v}_i.
+\end{align*}
+Como \(\norm{\mat{Z}\vect{v}_i}_2^2 =\vect{v}_i\T\mat{Z}\T\mat{Z}\vect{v}_i=1\), Cauchy--Schwarz implica
+\(\vect{u}_i\T\mat{Z}\vect{v}_i\le1\). Para \(\mat{Z}=\mat{O}\), temos
+\(\mat{O}\vect{v}_i=\mat{U}\mat{V}\T\vect{v}_i=\vect{u}_i\), e ambas as parcelas atingem esse limite. Portanto,
+\[
+\mat{O}\in\argmin_{\mat{Z}\T\mat{Z}=\mat{I}_2}\norm{\Acal-\mat{Z}}_F.
+\]
+O otimizador Muon usa o fator polar para ortogonalizar matrizes de atualização. A
+\href{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/index.html}{Aula 13}~\cite{q3:disciplina}
+apresenta essa operação e as iterações de Newton--Schulz usadas para
+aproximá-la. Ao substituir os valores singulares pelo valor unitário,
+o fator polar mantém as direções singulares e remove o esticamento presente na matriz de atualização.
+
+\subsection{Verificação numérica}
+\label{sec:q3-verificacao}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados analíticos e numéricos da Questão 3.}
+\label{tab:q3-verificacao}
+\begin{tabular}{lll}
+\toprule
+Quantidade & Valor analítico & Valor do script\\
+\midrule
+$\hat{\vect{w}}$ & $(5/3,5/3)\T$ & $(1{,}66666667,1{,}66666667)\T$\\
+$\hat{\vect{y}}$ & $(10/3,5/3,5/3)\T$ & $(3{,}33333333,1{,}66666667,1{,}66666667)\T$\\
+$\hat{\vect{e}}$ & $(2/3,-2/3,-2/3)\T$ & $(0{,}66666667,-0{,}66666667,-0{,}66666667)\T$\\
+$\|\Acal\T\hat{\vect{e}}\|_\infty$ & $0$ & $4{,}440892\times10^{-16}$\\
+$\lambda(\mat{S})$ & $(3,1)$ & $(3,1)$\\
+$\kappa(\mat{S}),\kappa(\Acal)$ & $3,\sqrt3$ & $3{,}00000000,1{,}73205081$\\
+$\sigma(\Acal)$ & $(\sqrt3,1)$ & $(1{,}73205081,1)$\\
+$\|\Acal-\hat{\Acal}^{(1)}\|_2$ & $1$ & $1$\\
+$\max_{ij}|(\mat{O}\mat{P}-\Acal)_{ij}|$ & $0$ & $4{,}440892\times10^{-16}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executamos \cod{uv run python src/questao3.py} na raiz do projeto,
+com Python 3.12 e as dependências de \cod{uv.lock}.
+As comparações algébricas usam tolerância absoluta $10^{-12}$ e relativa
+nula. Para comparar os vetores com \cod{np.linalg.svd}, alinhamos os
+sinais dos pares correspondentes em $\mat{U}$ e $\mat{V}$, o que preserva o produto da SVD.
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 3}
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{q3:mml}
+DEISENROTH, Marc Peter; FAISAL, A. Aldo; ONG, Cheng Soon. \emph{Mathematics for Machine Learning}.
+Cambridge: Cambridge University Press, 2020.
+Versão consultada: PDF do projeto, revisão de 15 de janeiro de 2024.
+Cap.~3, seção~3.8.2, pp.~85--87. Cap.~4, seção~4.2, p.~111,
+seção~4.5.2, pp.~123--124, e seção~4.6, pp.~129--131.
+A paginação citada corresponde às páginas impressas do livro. Disponível em: \url{https://mml-book.com/}.
+Acesso em: 20 nov. 2026.
+
+\bibitem{q3:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Questão 3, instruções gerais e rubrica de avaliação. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 20 nov. 2026.
+
+\bibitem{q3:disciplina}
+RAIMUNDO, Marcos M. \emph{Álgebra Linear e Otimização para Machine Learning: programa da disciplina}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Aula 13: Structured Preconditioning and Matrix Orthogonalization (Shampoo \& Muon). Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/index.html}.
+Acesso em: 20 nov. 2026.
+
+\end{thebibliography}
+\endgroup
