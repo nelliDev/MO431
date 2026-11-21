@@ -1,3 +1,196 @@
 \section{Questão 5: Descida do gradiente e regressão logística}
+\label{sec:q5}
 
-% Conteúdo a ser desenvolvido pela equipe.
+Consideramos a minimização irrestrita de uma função continuamente
+diferenciável $f:\R^d\to\R$, conforme o enunciado~\cite{q5:enunciado}.
+Todas as normas são euclidianas, salvo indicação em contrário.
+
+\subsection{Parte A: Direção de maior descida, $L$-suavidade e lema da descida}
+
+\paragraph{A.1 --- A direção de maior descida.}
+A derivada direcional de $f$ em $\vect{w}$, na direção unitária $\vect{u}$, é
+\[
+D_{\vect{u}}f(\vect{w})=\nabla f(\vect{w})\T\vect{u}=\inner{\nabla f(\vect{w})}{\vect{u}} .
+\]
+Suponha $\nabla f(\vect{w})\neq\vect{0}$. Pela desigualdade de Cauchy--Schwarz,
+com $\norm{\vect{u}}_2=1$,
+\[
+\big|\inner{\nabla f(\vect{w})}{\vect{u}}\big|\le\norm{\nabla f(\vect{w})}_2\norm{\vect{u}}_2=\norm{\nabla f(\vect{w})}_2
+\quad\Longrightarrow\quad
+-\norm{\nabla f(\vect{w})}_2\le D_{\vect{u}}f(\vect{w})\le\norm{\nabla f(\vect{w})}_2 .
+\]
+A igualdade em Cauchy--Schwarz vale se, e somente se, $\vect{u}$ e
+$\nabla f(\vect{w})$ são paralelos; o sentido decide qual das cotas é atingida.
+O único vetor unitário paralelo a $\nabla f(\vect{w})$ e de sentido oposto é
+$\vect{u}^\star=-\nabla f(\vect{w})/\norm{\nabla f(\vect{w})}_2$, e ele atinge a cota inferior:
+\[
+D_{\vect{u}^\star}f(\vect{w})
+=\Big\langle\nabla f(\vect{w}),-\frac{\nabla f(\vect{w})}{\norm{\nabla f(\vect{w})}_2}\Big\rangle
+=-\frac{\norm{\nabla f(\vect{w})}_2^2}{\norm{\nabla f(\vect{w})}_2}
+=-\norm{\nabla f(\vect{w})}_2 .
+\]
+\begin{equation}\label{eq:q5-a1}
+\boxed{\vect{u}^\star=\argmin_{\norm{\vect{u}}_2=1}\nabla f(\vect{w})\T\vect{u}
+=-\frac{\nabla f(\vect{w})}{\norm{\nabla f(\vect{w})}_2},\qquad
+D_{\vect{u}^\star}f(\vect{w})=-\norm{\nabla f(\vect{w})}_2 .}
+\end{equation}
+A hipótese $\nabla f(\vect{w})\neq\vect{0}$ é necessária: a expressão de
+$\vect{u}^\star$ divide por $\norm{\nabla f(\vect{w})}_2$. Se
+$\nabla f(\vect{w})=\vect{0}$, então $D_{\vect{u}}f(\vect{w})=0$ para todo
+$\vect{u}$: o ponto é estacionário e não existe direção de descida.
+
+A regra $\vect{w}_{k+1}=\vect{w}_k-\alpha\nabla f(\vect{w}_k)$ anda exatamente
+nessa direção, pois
+\[
+-\alpha\nabla f(\vect{w}_k)=-\big(\alpha\norm{\nabla f(\vect{w}_k)}_2\big)\,\vect{u}^\star .
+\]
+O comprimento do passo é $\alpha\norm{\nabla f(\vect{w}_k)}_2$, e não $\alpha$.
+Assim, o passo encolhe sozinho perto de um minimizador, onde
+$\nabla f\to\vect{0}$. Com $-\alpha\vect{u}^\star$, todo passo teria
+comprimento fixo $\alpha$, e o método oscilaria em torno do mínimo em vez de
+convergir para ele.
+
+\paragraph{A.2 --- $L$-suavidade e a Hessiana.}
+\begin{definicao}
+Uma função diferenciável $f:\R^d\to\R$ é \emph{$L$-suave}, com $L>0$, se seu
+gradiente é $L$-Lipschitz:
+\[
+\norm{\nabla f(\vect{a})-\nabla f(\vect{b})}_2\le L\norm{\vect{a}-\vect{b}}_2
+\qquad\forall\,\vect{a},\vect{b}\in\R^d .
+\]
+\end{definicao}
+
+\begin{proposicao}
+Seja $f\in C^2$. Então $f$ é $L$-suave se, e somente se,
+$\norm{\nabla^2 f(\vect{w})}_2\le L$ para todo $\vect{w}$, isto é,
+$-L\mat{I}\preceq\nabla^2 f(\vect{w})\preceq L\mat{I}$. Se, além disso, $f$ é
+convexa, isso equivale a $\lambda_{\max}(\nabla^2 f(\vect{w}))\le L$ para todo $\vect{w}$.
+\end{proposicao}
+
+\begin{proof}
+($\Leftarrow$) Pelo Teorema Fundamental do Cálculo aplicado a
+$t\mapsto\nabla f(\vect{b}+t(\vect{a}-\vect{b}))$,
+\[
+\nabla f(\vect{a})-\nabla f(\vect{b})=\int_0^1\nabla^2 f\big(\vect{b}+t(\vect{a}-\vect{b})\big)(\vect{a}-\vect{b})\,dt .
+\]
+Tomando a norma e usando $\norm{\mat{M}\vect{x}}_2\le\norm{\mat{M}}_2\norm{\vect{x}}_2$,
+\[
+\norm{\nabla f(\vect{a})-\nabla f(\vect{b})}_2
+\le\int_0^1\norm{\nabla^2 f(\cdot)}_2\norm{\vect{a}-\vect{b}}_2\,dt
+\le L\norm{\vect{a}-\vect{b}}_2 .
+\]
+
+($\Rightarrow$) Fixe $\vect{w}$ e $\vect{v}$. Como $f\in C^2$,
+\[
+\nabla^2 f(\vect{w})\vect{v}=\lim_{t\to0}\frac{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}{t}.
+\]
+Pela homogeneidade da norma e pela hipótese com $\vect{a}=\vect{w}+t\vect{v}$ e
+$\vect{b}=\vect{w}$, para todo $t\neq0$,
+\[
+\left\|\frac{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}{t}\right\|_2
+=\frac{\norm{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}_2}{|t|}
+\le\frac{L\norm{t\vect{v}}_2}{|t|}=L\norm{\vect{v}}_2 .
+\]
+A norma é contínua e a desigualdade vale para todo $t\neq0$; logo, ela se
+preserva no limite:
+\[
+\norm{\nabla^2 f(\vect{w})\vect{v}}_2
+=\lim_{t\to0}\frac{\norm{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}_2}{|t|}
+\le L\norm{\vect{v}}_2 .
+\]
+Restringindo a $\norm{\vect{v}}_2=1$ e tomando o máximo, a definição da norma
+espectral dá $\norm{\nabla^2 f(\vect{w})}_2=\max_{\norm{\vect{v}}_2=1}\norm{\nabla^2 f(\vect{w})\vect{v}}_2\le L$.
+
+Como a Hessiana é simétrica, $\norm{\nabla^2 f(\vect{w})}_2=\max_i|\lambda_i|$.
+Se $f$ é convexa, $\nabla^2 f(\vect{w})\succeq0$, logo $\lambda_i\ge0$,
+$|\lambda_i|=\lambda_i$ e $\max_i|\lambda_i|=\lambda_{\max}$.
+\end{proof}
+
+\begin{obs}
+Sem convexidade, $\lambda_{\max}\le L$ não basta. Para $f(x)=-x^4$, temos
+$f''(x)=-12x^2\le0$, de modo que $\lambda_{\max}\le L$ para qualquer $L>0$; mas
+$f'(x)=-4x^3$ não é Lipschitz, pois $|f'(x)-f'(0)|/|x|=4x^2\to\infty$.
+\end{obs}
+
+Em termos geométricos, $L$ é um teto para a curvatura da função em qualquer
+direção.
+
+\paragraph{A.3 --- O majorante quadrático.}
+Sejam $\vect{x},\vect{y}\in\R^d$ e $g(t)=f(\vect{x}+t(\vect{y}-\vect{x}))$, com
+$t\in[0,1]$. Pela regra da cadeia, $g'(t)=\nabla f(\vect{x}+t(\vect{y}-\vect{x}))\T(\vect{y}-\vect{x})$
+e, pelo Teorema Fundamental do Cálculo,
+\[
+f(\vect{y})-f(\vect{x})=g(1)-g(0)=\int_0^1\nabla f\big(\vect{x}+t(\vect{y}-\vect{x})\big)\T(\vect{y}-\vect{x})\,dt .
+\]
+Somando e subtraindo $\nabla f(\vect{x})\T(\vect{y}-\vect{x})$ dentro da integral,
+\[
+f(\vect{y})-f(\vect{x})=\nabla f(\vect{x})\T(\vect{y}-\vect{x})
++\int_0^1\big[\nabla f\big(\vect{x}+t(\vect{y}-\vect{x})\big)-\nabla f(\vect{x})\big]\T(\vect{y}-\vect{x})\,dt .
+\]
+Por Cauchy--Schwarz e pela $L$-suavidade, com
+$\norm{t(\vect{y}-\vect{x})}_2=t\norm{\vect{y}-\vect{x}}_2$ para $t\ge0$, a integral restante satisfaz
+\[
+\int_0^1\big[\cdots\big]\T(\vect{y}-\vect{x})\,dt
+\le\int_0^1 L\,t\,\norm{\vect{y}-\vect{x}}_2\,\norm{\vect{y}-\vect{x}}_2\,dt
+=L\norm{\vect{y}-\vect{x}}_2^2\int_0^1t\,dt=\frac L2\norm{\vect{y}-\vect{x}}_2^2 .
+\]
+\begin{equation}\label{eq:q5-majorante}
+\boxed{f(\vect{y})\le f(\vect{x})+\nabla f(\vect{x})\T(\vect{y}-\vect{x})+\frac L2\norm{\vect{y}-\vect{x}}_2^2 .}
+\end{equation}
+Geometricamente, o gráfico de $f$ fica abaixo de um paraboloide de curvatura
+$L$ apoiado no plano tangente em $\vect{x}$.
+
+\paragraph{A.4 --- O lema da descida.}
+Tomando $\vect{x}=\vect{w}_k$ e $\vect{y}=\vect{w}_{k+1}=\vect{w}_k-\alpha\nabla f(\vect{w}_k)$
+em~\eqref{eq:q5-majorante}, temos $\vect{y}-\vect{x}=-\alpha\nabla f(\vect{w}_k)$ e
+\begin{align*}
+f(\vect{w}_{k+1})
+&\le f(\vect{w}_k)+\nabla f(\vect{w}_k)\T\big(-\alpha\nabla f(\vect{w}_k)\big)+\frac L2\norm{-\alpha\nabla f(\vect{w}_k)}_2^2\\
+&=f(\vect{w}_k)-\alpha\norm{\nabla f(\vect{w}_k)}_2^2+\frac{\alpha^2L}{2}\norm{\nabla f(\vect{w}_k)}_2^2\\
+&=f(\vect{w}_k)-\alpha\Big(1-\frac{\alpha L}{2}\Big)\norm{\nabla f(\vect{w}_k)}_2^2 .
+\end{align*}
+
+\emph{Decréscimo estrito.} ($\Leftarrow$) Se $0<\alpha<2/L$, então $\alpha>0$ e
+$1-\alpha L/2>0$, de modo que o coeficiente $\alpha(1-\alpha L/2)$ é positivo.
+Como $\nabla f(\vect{w}_k)\neq\vect{0}$, temos $\norm{\nabla f(\vect{w}_k)}_2^2>0$
+e, portanto, $f(\vect{w}_{k+1})<f(\vect{w}_k)$.
+($\Rightarrow$) A cota é apenas superior; para mostrar que $\alpha<2/L$ é
+necessário, basta exibir uma função $L$-suave em que a descida falha quando
+$\alpha\ge2/L$. Para $f(w)=\tfrac L2w^2$, temos $f'(w)=Lw$, $f''=L$ e
+\[
+w_{k+1}=w_k-\alpha Lw_k=(1-\alpha L)w_k,\qquad
+f(w_{k+1})=(1-\alpha L)^2f(w_k).
+\]
+Se $\alpha\ge2/L$, então $1-\alpha L\le-1$, logo $(1-\alpha L)^2\ge1$ e
+$f(w_{k+1})\ge f(w_k)$: com $\alpha=2/L$ a função não muda (o iterado oscila
+entre $\pm w_k$) e, com $\alpha>2/L$, ela cresce. Em nenhum dos casos há
+decréscimo estrito.
+
+\emph{Passo ótimo.} O decréscimo garantido é
+$h(\alpha)\norm{\nabla f(\vect{w}_k)}_2^2$, com
+$h(\alpha)=\alpha-\tfrac L2\alpha^2$. Como $h'(\alpha)=1-\alpha L$ se anula em
+$\alpha=1/L$ e $h''(\alpha)=-L<0$, esse ponto é o máximo, com
+$h(1/L)=\tfrac1L-\tfrac L2\cdot\tfrac1{L^2}=\tfrac1{2L}$.
+\begin{equation}\label{eq:q5-lema-descida}
+\boxed{\begin{gathered}
+f(\vect{w}_{k+1})<f(\vect{w}_k)\iff0<\alpha<\frac2L,\\
+\alpha^\star=\frac1L:\quad f(\vect{w}_{k+1})\le f(\vect{w}_k)-\frac1{2L}\norm{\nabla f(\vect{w}_k)}_2^2 .
+\end{gathered}}
+\end{equation}
+
+% Partes B, C e D: em desenvolvimento.
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 5}
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{q5:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Questão 5 e instruções gerais. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 21 nov. 2026.
+
+\end{thebibliography}
+\endgroup
