@@ -1,3 +1,221 @@
 \section{Questão 1: Normas, métricas, escala e o algoritmo $k$-NN}
+\label{sec:q1}
 
-% Conteúdo a ser desenvolvido pela equipe.
+Usamos o dataset $\Dcal$ do enunciado~\cite{q1:enunciado}, com $N=6$ amostras
+$\vect{x}_i=(x_{i1},x_{i2})\T$, em que $x_{i1}$ é a área (em dezenas de m$^2$) e
+$x_{i2}$ é a idade (em anos), e o ponto de consulta $\xnovo=(6{,}0;\ 20{,}0)\T$.
+A conferência numérica está em \cod{src/questao1.py}, com tolerância absoluta
+$10^{-12}$ (seção~\ref{sec:q1-verificacao}).
+
+\subsection{Parte A: Normas, métricas e impacto de escala}
+
+\paragraph{A.1 --- Distâncias $L_1$, $L_2$, $L_\infty$ e ranking de vizinhança.}
+As três distâncias são normas do mesmo vetor diferença
+$\vect{d}_i=\vect{x}_i-\xnovo$:
+\[
+d_1=\norm{\vect{d}_i}_1=|d_{i1}|+|d_{i2}|,\qquad
+d_2=\norm{\vect{d}_i}_2=\sqrt{d_{i1}^2+d_{i2}^2},\qquad
+d_\infty=\norm{\vect{d}_i}_\infty=\max\left(|d_{i1}|,|d_{i2}|\right).
+\]
+A $L_1$ soma os valores absolutos das componentes; a $L_2$ é a raiz da soma dos
+quadrados; a $L_\infty$ toma o maior valor absoluto. Para a amostra 1,
+\begin{align*}
+\vect{d}_1 &= (5{,}0;\ 30{,}0)\T-(6{,}0;\ 20{,}0)\T=(-1;\ 10)\T,\\
+d_1(\vect{x}_1,\xnovo) &= |-1|+|10| = 11,\\
+d_2(\vect{x}_1,\xnovo) &= \sqrt{(-1)^2+10^2}=\sqrt{101}\approx\num{10,0499},\\
+d_\infty(\vect{x}_1,\xnovo) &= \max(|-1|,|10|)=10.
+\end{align*}
+As demais amostras seguem o mesmo procedimento (\cref{tab:q1-distancias}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Vetores diferença e distâncias até $\xnovo$ sob as três normas.}
+\label{tab:q1-distancias}
+\begin{tabular}{cccccc}
+\toprule
+$i$ & $\vect{d}_i\T$ & $d_1$ & $d_2$ (exato) & $d_2$ (aprox.) & $d_\infty$\\
+\midrule
+1 & $(-1;\ 10)$      & $11$  & $\sqrt{101}$         & \num{10,0499} & $10$\\
+2 & $(1;\ 18)$       & $19$  & $\sqrt{325}=5\sqrt{13}$ & \num{18,0278} & $18$\\
+3 & $(3;\ 20)$       & $23$  & $\sqrt{409}$         & \num{20,2237} & $20$\\
+4 & $(-2{,}5;\ -1)$  & $3{,}5$ & $\sqrt{7{,}25}=\sqrt{29}/2$ & \num{2,6926} & $2{,}5$\\
+5 & $(2;\ -5)$       & $7$   & $\sqrt{29}$          & \num{5,3852}  & $5$\\
+6 & $(-4;\ 15)$      & $19$  & $\sqrt{241}$         & \num{15,5242} & $15$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ordenando as amostras da mais próxima à mais distante:
+\begin{equation}\label{eq:q1-ranking}
+\boxed{
+\begin{aligned}
+L_1&:\ 4,\ 5,\ 1,\ \{2=6\},\ 3,\\
+L_2&:\ 4,\ 5,\ 1,\ 6,\ 2,\ 3,\\
+L_\infty&:\ 4,\ 5,\ 1,\ 6,\ 2,\ 3.
+\end{aligned}}
+\end{equation}
+As amostras 2 e 6 empatam na $L_1$ ($d_1=19$ para ambas); a $L_2$ e a $L_\infty$
+desempatam a favor da amostra 6. Fora esse empate, as três normas induzem o
+mesmo ranking.
+
+\paragraph{A.2 --- Efeito da escala e as bolas métricas.}
+A escala dos atributos afeta o cálculo das distâncias. A idade tem amplitude
+(máximo menos mínimo) de $40-15=25$ anos, enquanto a área tem amplitude de
+$9-2=7$ dezenas de m$^2$. Por isso as diferenças de idade dominam a distância:
+na amostra 1, $10^2=100$ dos $101$ que compõem $d_2^2$ vêm da idade (cerca de
+\SI{99}{\percent}). De fato, o ranking $L_2$ em~\eqref{eq:q1-ranking} coincide
+exatamente com a ordenação por $|d_{i2}|=1,5,10,15,18,20$; a área não altera
+nenhuma posição.
+
+A distância depende até da unidade escolhida. Se a área for medida em m$^2$, a
+primeira componente de cada $\vect{d}_i$ é multiplicada por $10$ e sua
+contribuição para $d_2^2$ por $100$. Então $\vect{d}_4=(-25;\ -1)\T$ e
+$\vect{d}_5=(20;\ -5)\T$ dão $d_2^2=626$ e $d_2^2=425$, e a amostra 5 passa à
+frente da 4, sem que nenhum imóvel tenha mudado. A vizinhança passa a refletir
+uma escolha de unidade, e não uma propriedade dos imóveis.
+
+Geometricamente, a bola $\{\vect{x}:\norm{\vect{x}-\xnovo}_2\le r\}$ é um círculo
+nas unidades da tabela, mas as amostras estão comprimidas no eixo da área e
+espalhadas no eixo da idade (\cref{fig:q1-bola}, à esquerda). Com $r=5$, a bola
+cobre $5/7\approx\SI{71}{\percent}$ da amplitude da área e apenas
+$5/25=\SI{20}{\percent}$ da amplitude da idade. Medida em relação à dispersão de
+cada atributo, ela é uma elipse esticada na direção da área
+(\cref{fig:q1-bola}, à direita): o filtro de vizinhança é tolerante na área e
+rigoroso na idade.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{q1_bola_l2.png}
+\caption{A mesma bola $L_2$ de raio $5$ em torno de $\xnovo$ (estrela). À
+esquerda, nas unidades da tabela, com aspecto $1{:}1$. À direita, cada eixo
+mostra $(\text{valor}-\text{mínimo})/\text{amplitude}$. O retângulo tracejado vai
+do mínimo ao máximo de cada atributo.}
+\label{fig:q1-bola}
+\end{figure}
+
+Isso prejudica o $k$-NN. Com a distância euclidiana, ele usa vizinhanças
+circulares (isotrópicas): uma unidade de diferença pesa o mesmo em qualquer
+direção e, por isso, o método espera grupos aproximadamente circulares na escala
+dos dados. Aqui, um imóvel com área muito diferente e idade parecida entra na
+vizinhança de $\xnovo$, enquanto um imóvel com a mesma área e idade $10$ anos
+diferente fica de fora. Os vizinhos são escolhidos quase só pela idade e, se o
+rótulo depender da área, a predição erra de forma sistemática. A correção é
+padronizar os atributos (z-score ou min-max) antes de calcular as distâncias.
+
+\paragraph{A.3 --- A dissimilaridade de cosseno não é uma métrica.}
+Para vetores unitários, $\norm{\vect{a}}_2=\norm{\vect{b}}_2=1$ e
+$d_{\cos}(\vect{a},\vect{b})=1-\inner{\vect{a}}{\vect{b}}=1-\cos\theta_{\vect{a}\vect{b}}$,
+em que $\theta_{\vect{a}\vect{b}}$ é o ângulo entre $\vect{a}$ e $\vect{b}$.
+Tomamos três vetores unitários nos ângulos $0^\circ$, $90^\circ$ e $135^\circ$,
+com o de $90^\circ$ no meio:
+\[
+\vect{u}=(1;\ 0)\T,\qquad \vect{v}=(0;\ 1)\T,\qquad
+\vect{w}=\left(-\tfrac{\sqrt2}{2};\ \tfrac{\sqrt2}{2}\right)\T.
+\]
+Então
+\begin{align*}
+d_{\cos}(\vect{u},\vect{w}) &= 1-\left(1\cdot\left(-\tfrac{\sqrt2}{2}\right)+0\cdot\tfrac{\sqrt2}{2}\right)=1+\tfrac{\sqrt2}{2}\approx\num{1,7071},\\
+d_{\cos}(\vect{u},\vect{v}) &= 1-(1\cdot0+0\cdot1)=1,\\
+d_{\cos}(\vect{v},\vect{w}) &= 1-\left(0\cdot\left(-\tfrac{\sqrt2}{2}\right)+1\cdot\tfrac{\sqrt2}{2}\right)=1-\tfrac{\sqrt2}{2}\approx\num{0,2929}.
+\end{align*}
+Logo $d_{\cos}(\vect{u},\vect{v})+d_{\cos}(\vect{v},\vect{w})=2-\tfrac{\sqrt2}{2}\approx\num{1,2929}$ e
+\begin{equation}\label{eq:q1-cosseno}
+\boxed{d_{\cos}(\vect{u},\vect{w})=1+\tfrac{\sqrt2}{2}\ >\ 2-\tfrac{\sqrt2}{2}
+=d_{\cos}(\vect{u},\vect{v})+d_{\cos}(\vect{v},\vect{w}),}
+\end{equation}
+pois a desigualdade equivale a $\sqrt2>1$. A desigualdade triangular falha e,
+portanto, $d_{\cos}$ não é uma métrica. \qed
+
+\subsection{Parte B: O algoritmo $k$-NN e a hipótese de suavidade}
+
+\paragraph{B.1 --- Classificação e regressão para $\xnovo$.}
+Pelo ranking $L_2$ em~\eqref{eq:q1-ranking}, os vizinhos de $\xnovo$ são, em
+ordem, as amostras $4,5,1,6,2,3$.
+\begin{itemize}
+\item $k=1$: o vizinho é a amostra 4, com $c_4=0$; logo $\hat c_{\text{novo}}=0$.
+\item $k=3$: os vizinhos são as amostras $4,5,1$, com rótulos $0,1,0$. O voto
+majoritário dá $2$ votos contra $1$; logo $\hat c_{\text{novo}}=0$.
+\item Regressão com $k=3$: média dos preços $y_4,y_5,y_1$,
+\[
+\hat y_{\text{novo}}=\frac{1{,}9+4{,}5+2{,}5}{3}=\frac{8{,}9}{3}=\frac{89}{30}\approx\num{2,9667}.
+\]
+\end{itemize}
+\begin{equation}\label{eq:q1-knn}
+\boxed{\hat c_{\text{novo}}^{(k=1)}=0,\qquad \hat c_{\text{novo}}^{(k=3)}=0,\qquad
+\hat y_{\text{novo}}^{(k=3)}=\frac{89}{30}\approx\num{2,9667}.}
+\end{equation}
+Como discutido em A.2, esses vizinhos foram escolhidos quase só pela idade: a
+amostra 1, por exemplo, tem área próxima à de $\xnovo$, mas está $10$ anos mais
+velha. As predições herdam essa distorção de escala.
+
+\paragraph{B.2 --- Os extremos $k=1$ e $k=N=6$.}
+A hipótese de suavidade afirma que pontos próximos no espaço de atributos têm
+rótulos parecidos. O hiperparâmetro $k$ controla o tamanho da vizinhança em
+torno de $\vect{x}$ na qual se supõe que o rótulo é aproximadamente constante.
+
+\emph{Caso $k=1$.} A predição em $\vect{x}$ copia o rótulo da amostra mais
+próxima. O plano fica dividido nas células de Voronoi das amostras, e a
+fronteira de decisão é formada pelas arestas entre células de classes
+diferentes: é recortada e tão complexa quanto o próprio conjunto de treino. O
+erro de treino é zero, pois cada amostra é a sua própria vizinha. Em
+contrapartida, qualquer rótulo ruidoso contamina toda a sua célula: se $c_4$
+fosse $1$ por erro, a predição de $\xnovo$ se inverteria. A suavidade é suposta
+apenas numa vizinhança minúscula, e o modelo tem viés baixo e variância alta.
+
+\emph{Caso $k=N=6$.} Toda consulta usa as seis amostras como vizinhas, de modo
+que a predição não depende de $\vect{x}$: a classe é sempre a majoritária,
+$\hat c=0$ ($4$ votos contra $2$), e o preço é sempre a média global,
+$\bar y=18{,}1/6=181/60\approx\num{3,0167}$. O plano inteiro recebe a mesma
+classe, e não há fronteira de decisão. Trocar uma amostra de treino quase não
+altera a predição, mas o modelo ignora toda a informação local: a hipótese de
+suavidade é abandonada, e o modelo tem viés máximo e variância mínima.
+
+Entre os dois extremos, aumentar $k$ alarga a vizinhança: reduz a variância e
+suaviza a fronteira, ao custo de mais viés. A escolha de $k$ é, portanto, a
+escolha da escala em que se acredita na hipótese de suavidade.
+
+\subsection{Verificação numérica}
+\label{sec:q1-verificacao}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados analíticos e numéricos da Questão 1.}
+\label{tab:q1-verificacao}
+\begin{tabular}{lll}
+\toprule
+Quantidade & Valor analítico & Valor do script\\
+\midrule
+$\vect{d}_1$ & $(-1;\ 10)\T$ & $(-1;\ 10)\T$\\
+$(d_1,d_2,d_\infty)$ da amostra 1 & $(11,\sqrt{101},10)$ & $(11{,}00;\ 10{,}0499;\ 10{,}00)$\\
+Ranking $L_1$ & $4,5,1,\{2=6\},3$ & $4,5,1,2,6,3$\\
+Ranking $L_2$ & $4,5,1,6,2,3$ & $4,5,1,6,2,3$\\
+Ranking $L_\infty$ & $4,5,1,6,2,3$ & $4,5,1,6,2,3$\\
+$\hat c_{\text{novo}}$, $k=1$ & $0$ & $0$\\
+$\hat c_{\text{novo}}$, $k=3$ & $0$ & $0$\\
+$\hat y_{\text{novo}}$, $k=3$ & $89/30$ & $2{,}9667$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executamos \cod{uv run python src/questao1.py} na raiz do projeto, com Python
+3.12 e as dependências de \cod{uv.lock}. O script calcula as distâncias de forma
+vetorizada: subtrai $\xnovo$ de todas as linhas por \emph{broadcasting} e reduz
+cada linha com a norma correspondente. Os valores são conferidos contra
+\cod{np.linalg.norm} com tolerância absoluta $10^{-12}$ e relativa nula. A
+ordenação é estável, de modo que, no empate da $L_1$, a amostra 2 aparece antes
+da 6 por ter índice menor. O script também gera a \cref{fig:q1-bola}.
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 1}
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{q1:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Questão 1 e instruções gerais. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 21 nov. 2026.
+
+\end{thebibliography}
+\endgroup

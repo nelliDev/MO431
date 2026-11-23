@@ -1,3 +1,563 @@
 \section{Questão 5: Descida do gradiente e regressão logística}
+\label{sec:q5}
 
-% Conteúdo a ser desenvolvido pela equipe.
+Consideramos a minimização irrestrita de uma função continuamente
+diferenciável $f:\R^d\to\R$, conforme o enunciado~\cite{q5:enunciado}.
+Todas as normas são euclidianas, salvo indicação em contrário.
+
+\subsection{Parte A: Direção de maior descida, $L$-suavidade e lema da descida}
+
+\paragraph{A.1 --- A direção de maior descida.}
+A derivada direcional de $f$ em $\vect{w}$, na direção unitária $\vect{u}$, é
+\[
+D_{\vect{u}}f(\vect{w})=\nabla f(\vect{w})\T\vect{u}=\inner{\nabla f(\vect{w})}{\vect{u}} .
+\]
+Suponha $\nabla f(\vect{w})\neq\vect{0}$. Pela desigualdade de Cauchy--Schwarz,
+com $\norm{\vect{u}}_2=1$,
+\[
+\big|\inner{\nabla f(\vect{w})}{\vect{u}}\big|\le\norm{\nabla f(\vect{w})}_2\norm{\vect{u}}_2=\norm{\nabla f(\vect{w})}_2
+\quad\Longrightarrow\quad
+-\norm{\nabla f(\vect{w})}_2\le D_{\vect{u}}f(\vect{w})\le\norm{\nabla f(\vect{w})}_2 .
+\]
+A igualdade em Cauchy--Schwarz vale se, e somente se, $\vect{u}$ e
+$\nabla f(\vect{w})$ são paralelos; o sentido decide qual das cotas é atingida.
+O único vetor unitário paralelo a $\nabla f(\vect{w})$ e de sentido oposto é
+$\vect{u}^\star=-\nabla f(\vect{w})/\norm{\nabla f(\vect{w})}_2$, e ele atinge a cota inferior:
+\[
+D_{\vect{u}^\star}f(\vect{w})
+=\Big\langle\nabla f(\vect{w}),-\frac{\nabla f(\vect{w})}{\norm{\nabla f(\vect{w})}_2}\Big\rangle
+=-\frac{\norm{\nabla f(\vect{w})}_2^2}{\norm{\nabla f(\vect{w})}_2}
+=-\norm{\nabla f(\vect{w})}_2 .
+\]
+\begin{equation}\label{eq:q5-a1}
+\boxed{\vect{u}^\star=\argmin_{\norm{\vect{u}}_2=1}\nabla f(\vect{w})\T\vect{u}
+=-\frac{\nabla f(\vect{w})}{\norm{\nabla f(\vect{w})}_2},\qquad
+D_{\vect{u}^\star}f(\vect{w})=-\norm{\nabla f(\vect{w})}_2 .}
+\end{equation}
+A hipótese $\nabla f(\vect{w})\neq\vect{0}$ é necessária: a expressão de
+$\vect{u}^\star$ divide por $\norm{\nabla f(\vect{w})}_2$. Se
+$\nabla f(\vect{w})=\vect{0}$, então $D_{\vect{u}}f(\vect{w})=0$ para todo
+$\vect{u}$: o ponto é estacionário e não existe direção de descida.
+
+A regra $\vect{w}_{k+1}=\vect{w}_k-\alpha\nabla f(\vect{w}_k)$ anda exatamente
+nessa direção, pois
+\[
+-\alpha\nabla f(\vect{w}_k)=-\big(\alpha\norm{\nabla f(\vect{w}_k)}_2\big)\,\vect{u}^\star .
+\]
+O comprimento do passo é $\alpha\norm{\nabla f(\vect{w}_k)}_2$, e não $\alpha$.
+Assim, o passo encolhe sozinho perto de um minimizador, onde
+$\nabla f\to\vect{0}$. Com $-\alpha\vect{u}^\star$, todo passo teria
+comprimento fixo $\alpha$, e o método oscilaria em torno do mínimo em vez de
+convergir para ele.
+
+\paragraph{A.2 --- $L$-suavidade e a Hessiana.}
+\begin{definicao}
+Uma função diferenciável $f:\R^d\to\R$ é \emph{$L$-suave}, com $L>0$, se seu
+gradiente é $L$-Lipschitz:
+\[
+\norm{\nabla f(\vect{a})-\nabla f(\vect{b})}_2\le L\norm{\vect{a}-\vect{b}}_2
+\qquad\forall\,\vect{a},\vect{b}\in\R^d .
+\]
+\end{definicao}
+
+\begin{proposicao}
+Seja $f\in C^2$. Então $f$ é $L$-suave se, e somente se,
+$\norm{\nabla^2 f(\vect{w})}_2\le L$ para todo $\vect{w}$, isto é,
+$-L\mat{I}\preceq\nabla^2 f(\vect{w})\preceq L\mat{I}$. Se, além disso, $f$ é
+convexa, isso equivale a $\lambda_{\max}(\nabla^2 f(\vect{w}))\le L$ para todo $\vect{w}$.
+\end{proposicao}
+
+\begin{proof}
+($\Leftarrow$) Pelo Teorema Fundamental do Cálculo aplicado a
+$t\mapsto\nabla f(\vect{b}+t(\vect{a}-\vect{b}))$,
+\[
+\nabla f(\vect{a})-\nabla f(\vect{b})=\int_0^1\nabla^2 f\big(\vect{b}+t(\vect{a}-\vect{b})\big)(\vect{a}-\vect{b})\,dt .
+\]
+Tomando a norma e usando $\norm{\mat{M}\vect{x}}_2\le\norm{\mat{M}}_2\norm{\vect{x}}_2$,
+\[
+\norm{\nabla f(\vect{a})-\nabla f(\vect{b})}_2
+\le\int_0^1\norm{\nabla^2 f(\cdot)}_2\norm{\vect{a}-\vect{b}}_2\,dt
+\le L\norm{\vect{a}-\vect{b}}_2 .
+\]
+
+($\Rightarrow$) Fixe $\vect{w}$ e $\vect{v}$. Como $f\in C^2$,
+\[
+\nabla^2 f(\vect{w})\vect{v}=\lim_{t\to0}\frac{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}{t}.
+\]
+Pela homogeneidade da norma e pela hipótese com $\vect{a}=\vect{w}+t\vect{v}$ e
+$\vect{b}=\vect{w}$, para todo $t\neq0$,
+\[
+\left\|\frac{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}{t}\right\|_2
+=\frac{\norm{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}_2}{|t|}
+\le\frac{L\norm{t\vect{v}}_2}{|t|}=L\norm{\vect{v}}_2 .
+\]
+A norma é contínua e a desigualdade vale para todo $t\neq0$; logo, ela se
+preserva no limite:
+\[
+\norm{\nabla^2 f(\vect{w})\vect{v}}_2
+=\lim_{t\to0}\frac{\norm{\nabla f(\vect{w}+t\vect{v})-\nabla f(\vect{w})}_2}{|t|}
+\le L\norm{\vect{v}}_2 .
+\]
+Restringindo a $\norm{\vect{v}}_2=1$ e tomando o máximo, a definição da norma
+espectral dá $\norm{\nabla^2 f(\vect{w})}_2=\max_{\norm{\vect{v}}_2=1}\norm{\nabla^2 f(\vect{w})\vect{v}}_2\le L$.
+
+Como a Hessiana é simétrica, $\norm{\nabla^2 f(\vect{w})}_2=\max_i|\lambda_i|$.
+Se $f$ é convexa, $\nabla^2 f(\vect{w})\succeq0$, logo $\lambda_i\ge0$,
+$|\lambda_i|=\lambda_i$ e $\max_i|\lambda_i|=\lambda_{\max}$.
+\end{proof}
+
+\begin{obs}
+Sem convexidade, $\lambda_{\max}\le L$ não basta. Para $f(x)=-x^4$, temos
+$f''(x)=-12x^2\le0$, de modo que $\lambda_{\max}\le L$ para qualquer $L>0$; mas
+$f'(x)=-4x^3$ não é Lipschitz, pois $|f'(x)-f'(0)|/|x|=4x^2\to\infty$.
+\end{obs}
+
+Em termos geométricos, $L$ é um teto para a curvatura da função em qualquer
+direção.
+
+\paragraph{A.3 --- O majorante quadrático.}
+Sejam $\vect{x},\vect{y}\in\R^d$ e $g(t)=f(\vect{x}+t(\vect{y}-\vect{x}))$, com
+$t\in[0,1]$. Pela regra da cadeia, $g'(t)=\nabla f(\vect{x}+t(\vect{y}-\vect{x}))\T(\vect{y}-\vect{x})$
+e, pelo Teorema Fundamental do Cálculo,
+\[
+f(\vect{y})-f(\vect{x})=g(1)-g(0)=\int_0^1\nabla f\big(\vect{x}+t(\vect{y}-\vect{x})\big)\T(\vect{y}-\vect{x})\,dt .
+\]
+Somando e subtraindo $\nabla f(\vect{x})\T(\vect{y}-\vect{x})$ dentro da integral,
+\[
+f(\vect{y})-f(\vect{x})=\nabla f(\vect{x})\T(\vect{y}-\vect{x})
++\int_0^1\big[\nabla f\big(\vect{x}+t(\vect{y}-\vect{x})\big)-\nabla f(\vect{x})\big]\T(\vect{y}-\vect{x})\,dt .
+\]
+Por Cauchy--Schwarz e pela $L$-suavidade, com
+$\norm{t(\vect{y}-\vect{x})}_2=t\norm{\vect{y}-\vect{x}}_2$ para $t\ge0$, a integral restante satisfaz
+\[
+\int_0^1\big[\cdots\big]\T(\vect{y}-\vect{x})\,dt
+\le\int_0^1 L\,t\,\norm{\vect{y}-\vect{x}}_2\,\norm{\vect{y}-\vect{x}}_2\,dt
+=L\norm{\vect{y}-\vect{x}}_2^2\int_0^1t\,dt=\frac L2\norm{\vect{y}-\vect{x}}_2^2 .
+\]
+\begin{equation}\label{eq:q5-majorante}
+\boxed{f(\vect{y})\le f(\vect{x})+\nabla f(\vect{x})\T(\vect{y}-\vect{x})+\frac L2\norm{\vect{y}-\vect{x}}_2^2 .}
+\end{equation}
+Geometricamente, o gráfico de $f$ fica abaixo de um paraboloide de curvatura
+$L$ apoiado no plano tangente em $\vect{x}$.
+
+\paragraph{A.4 --- O lema da descida.}
+Tomando $\vect{x}=\vect{w}_k$ e $\vect{y}=\vect{w}_{k+1}=\vect{w}_k-\alpha\nabla f(\vect{w}_k)$
+em~\eqref{eq:q5-majorante}, temos $\vect{y}-\vect{x}=-\alpha\nabla f(\vect{w}_k)$ e
+\begin{align*}
+f(\vect{w}_{k+1})
+&\le f(\vect{w}_k)+\nabla f(\vect{w}_k)\T\big(-\alpha\nabla f(\vect{w}_k)\big)+\frac L2\norm{-\alpha\nabla f(\vect{w}_k)}_2^2\\
+&=f(\vect{w}_k)-\alpha\norm{\nabla f(\vect{w}_k)}_2^2+\frac{\alpha^2L}{2}\norm{\nabla f(\vect{w}_k)}_2^2\\
+&=f(\vect{w}_k)-\alpha\Big(1-\frac{\alpha L}{2}\Big)\norm{\nabla f(\vect{w}_k)}_2^2 .
+\end{align*}
+
+\emph{Decréscimo estrito.} ($\Leftarrow$) Se $0<\alpha<2/L$, então $\alpha>0$ e
+$1-\alpha L/2>0$, de modo que o coeficiente $\alpha(1-\alpha L/2)$ é positivo.
+Como $\nabla f(\vect{w}_k)\neq\vect{0}$, temos $\norm{\nabla f(\vect{w}_k)}_2^2>0$
+e, portanto, $f(\vect{w}_{k+1})<f(\vect{w}_k)$.
+($\Rightarrow$) A cota é apenas superior; para mostrar que $\alpha<2/L$ é
+necessário, basta exibir uma função $L$-suave em que a descida falha quando
+$\alpha\ge2/L$. Para $f(w)=\tfrac L2w^2$, temos $f'(w)=Lw$, $f''=L$ e
+\[
+w_{k+1}=w_k-\alpha Lw_k=(1-\alpha L)w_k,\qquad
+f(w_{k+1})=(1-\alpha L)^2f(w_k).
+\]
+Se $\alpha\ge2/L$, então $1-\alpha L\le-1$, logo $(1-\alpha L)^2\ge1$ e
+$f(w_{k+1})\ge f(w_k)$: com $\alpha=2/L$ a função não muda (o iterado oscila
+entre $\pm w_k$) e, com $\alpha>2/L$, ela cresce. Em nenhum dos casos há
+decréscimo estrito.
+
+\emph{Passo ótimo.} O decréscimo garantido é
+$h(\alpha)\norm{\nabla f(\vect{w}_k)}_2^2$, com
+$h(\alpha)=\alpha-\tfrac L2\alpha^2$. Como $h'(\alpha)=1-\alpha L$ se anula em
+$\alpha=1/L$ e $h''(\alpha)=-L<0$, esse ponto é o máximo, com
+$h(1/L)=\tfrac1L-\tfrac L2\cdot\tfrac1{L^2}=\tfrac1{2L}$.
+\begin{equation}\label{eq:q5-lema-descida}
+\boxed{\begin{gathered}
+f(\vect{w}_{k+1})<f(\vect{w}_k)\iff0<\alpha<\frac2L,\\
+\alpha^\star=\frac1L:\quad f(\vect{w}_{k+1})\le f(\vect{w}_k)-\frac1{2L}\norm{\nabla f(\vect{w}_k)}_2^2 .
+\end{gathered}}
+\end{equation}
+
+\subsection{Parte B: Dinâmica espectral do erro e a taxa de Chebyshev}
+
+Nesta parte, $f(\vect{w})=\tfrac12\vect{w}\T\mat{A}\vect{w}-\vect{b}\T\vect{w}$,
+com $\mat{A}=\mat{A}\T\succ0$ e autovalores
+$0<\lambda_{\min}=\lambda_d\le\dots\le\lambda_1=\lambda_{\max}$. O minimizador
+único satisfaz $\mat{A}\vect{w}^\star=\vect{b}$, e $\kappa=\lambda_{\max}/\lambda_{\min}$.
+
+\paragraph{B.1 --- A recorrência do erro.}
+Em geral, $\nabla\big(\tfrac12\vect{w}\T\mat{A}\vect{w}\big)=\tfrac12(\mat{A}+\mat{A}\T)\vect{w}$
+e $\nabla(\vect{b}\T\vect{w})=\vect{b}$. Como $\mat{A}=\mat{A}\T$, o primeiro
+termo vale $\mat{A}\vect{w}$, logo $\nabla f(\vect{w})=\mat{A}\vect{w}-\vect{b}$.
+A condição de otimalidade $\nabla f(\vect{w}^\star)=\vect{0}$ dá
+$\vect{b}=\mat{A}\vect{w}^\star$ e, substituindo,
+\[
+\nabla f(\vect{w})=\mat{A}\vect{w}-\mat{A}\vect{w}^\star=\mat{A}(\vect{w}-\vect{w}^\star).
+\]
+Com $\vect{e}_k=\vect{w}_k-\vect{w}^\star$, subtraímos $\vect{w}^\star$ dos dois
+lados de $\vect{w}_{k+1}=\vect{w}_k-\alpha\nabla f(\vect{w}_k)$:
+\begin{equation}\label{eq:q5-recorrencia}
+\vect{e}_{k+1}=\vect{e}_k-\alpha\mat{A}\vect{e}_k
+\quad\Longrightarrow\quad
+\boxed{\vect{e}_{k+1}=(\mat{I}-\alpha\mat{A})\,\vect{e}_k .}
+\end{equation}
+
+\paragraph{B.2 --- Desacoplamento na base modal.}
+Pelo teorema espectral, $\mat{A}=\mat{Q}\mat{\Lambda}\mat{Q}\T$, com $\mat{Q}$
+ortogonal ($\mat{Q}\T\mat{Q}=\mat{I}$) e
+$\mat{\Lambda}=\operatorname{diag}(\lambda_1,\dots,\lambda_d)$. Escrevendo
+$\mat{I}=\mat{Q}\mat{Q}\T$ em~\eqref{eq:q5-recorrencia},
+\[
+\vect{e}_{k+1}=\mat{Q}(\mat{I}-\alpha\mat{\Lambda})\mat{Q}\T\vect{e}_k .
+\]
+Multiplicando à esquerda por $\mat{Q}\T$ e usando $\mat{Q}\T\mat{Q}=\mat{I}$,
+com $\tilde{\vect{e}}_k=\mat{Q}\T\vect{e}_k$, obtemos
+$\tilde{\vect{e}}_{k+1}=(\mat{I}-\alpha\mat{\Lambda})\tilde{\vect{e}}_k$.
+A matriz $\mat{I}-\alpha\mat{\Lambda}$ é diagonal, com entradas
+$1-\alpha\lambda_i$; a linha $i$ do produto envolve apenas a coordenada $i$, e as
+coordenadas não se misturam:
+\begin{equation}\label{eq:q5-modal}
+\boxed{\tilde e_{k+1,i}=(1-\alpha\lambda_i)\,\tilde e_{k,i}
+\quad\Longrightarrow\quad
+\tilde e_{k,i}=(1-\alpha\lambda_i)^k\,\tilde e_{0,i},\qquad i=1,\dots,d .}
+\end{equation}
+A forma fechada sai por indução em $k$. Cada direção própria de $\mat{A}$ é
+uma dinâmica escalar independente, com fator de contração $1-\alpha\lambda_i$.
+
+\paragraph{B.3 --- O minimax de Chebyshev.}
+Por~\eqref{eq:q5-modal}, o erro decai em todas as direções se, e somente se,
+$|1-\alpha\lambda_i|<1$ para todo $i$, e a direção mais lenta dita a taxa
+$\rho(\alpha)=\max_i|1-\alpha\lambda_i|$.
+
+\emph{Redução aos extremos.} Para $\alpha>0$, $\lambda\mapsto1-\alpha\lambda$ é
+decrescente, então
+\[
+c:=1-\alpha\lambda_{\max}\;\le\;1-\alpha\lambda_i\;\le\;1-\alpha\lambda_{\min}=:a .
+\]
+Um número no intervalo $[c,a]$ tem módulo no máximo $\max(|a|,|c|)$. Resta ver
+que $\max(|a|,|c|)=\max(a,-c)$, sem hipótese sobre o sinal de $a$: se $a\ge0$,
+então $|a|=a$ e $|c|\le\max(a,-c)$, pois $c\le a$; se $a<0$, então
+$c\le a<0$, logo $|c|=-c\ge-a=|a|$ e o máximo é $-c$, enquanto $a<0<-c$.
+Nos dois casos,
+\[
+\rho(\alpha)=\max\{\,1-\alpha\lambda_{\min},\;\alpha\lambda_{\max}-1\,\}.
+\]
+
+\emph{Otimalidade da interseção.} A primeira reta é estritamente decrescente em
+$\alpha$ e a segunda é estritamente crescente; elas se cruzam quando
+$1-\alpha\lambda_{\min}=\alpha\lambda_{\max}-1$, isto é, em
+$\alpha^\star=2/(\lambda_{\max}+\lambda_{\min})$. Para $\alpha<\alpha^\star$,
+o máximo é $1-\alpha\lambda_{\min}>\rho(\alpha^\star)$; para $\alpha>\alpha^\star$,
+o máximo é $\alpha\lambda_{\max}-1>\rho(\alpha^\star)$. Logo, $\alpha^\star$ é o
+único minimizador, e
+\[
+\rho^\star=1-\alpha^\star\lambda_{\min}
+=\frac{\lambda_{\max}+\lambda_{\min}-2\lambda_{\min}}{\lambda_{\max}+\lambda_{\min}}
+=\frac{\lambda_{\max}-\lambda_{\min}}{\lambda_{\max}+\lambda_{\min}} .
+\]
+Dividindo numerador e denominador por $\lambda_{\min}>0$,
+\begin{equation}\label{eq:q5-chebyshev}
+\boxed{\alpha^\star=\frac{2}{\lambda_{\max}+\lambda_{\min}},\qquad
+\rho^\star=\frac{\kappa-1}{\kappa+1} .}
+\end{equation}
+Em $\alpha^\star$ os dois extremos têm o mesmo módulo, com sinais opostos:
+$1-\alpha^\star\lambda_{\min}=\rho^\star$ e $1-\alpha^\star\lambda_{\max}=-\rho^\star$.
+Quanto maior $\kappa$, mais perto de $1$ fica $\rho^\star$, e mais lenta é a
+convergência.
+
+\paragraph{B.4 --- Decaimento geométrico da perda.}
+\emph{A perda em excesso é a forma quadrática do erro.} Com $\vect{e}=\vect{w}-\vect{w}^\star$,
+usando $\mat{A}=\mat{A}\T$ para juntar os termos cruzados (o escalar
+$\vect{w}^{\star\T}\mat{A}\vect{w}$ é igual ao seu transposto
+$\vect{w}\T\mat{A}\vect{w}^\star$) e depois $\mat{A}\vect{w}^\star=\vect{b}$,
+\begin{align*}
+\tfrac12\vect{e}\T\mat{A}\vect{e}
+&=\tfrac12\big(\vect{w}\T\mat{A}\vect{w}-2\vect{w}\T\mat{A}\vect{w}^\star+\vect{w}^{\star\T}\mat{A}\vect{w}^\star\big)\\
+&=\tfrac12\vect{w}\T\mat{A}\vect{w}-\vect{b}\T\vect{w}+\tfrac12\vect{w}^{\star\T}\mat{A}\vect{w}^\star
+=f(\vect{w})+\tfrac12\vect{w}^{\star\T}\mat{A}\vect{w}^\star .
+\end{align*}
+Por outro lado,
+$f^\star=f(\vect{w}^\star)=\tfrac12\vect{w}^{\star\T}\mat{A}\vect{w}^\star-\vect{w}^{\star\T}\mat{A}\vect{w}^\star=-\tfrac12\vect{w}^{\star\T}\mat{A}\vect{w}^\star$.
+Portanto,
+\begin{equation}\label{eq:q5-excesso}
+f(\vect{w})-f^\star=\tfrac12\vect{e}\T\mat{A}\vect{e} .
+\end{equation}
+Isso também é a expansão de Taylor de $f$ em torno de $\vect{w}^\star$, que é
+exata para uma quadrática: o termo linear some porque
+$\nabla f(\vect{w}^\star)=\vect{0}$, e a Hessiana é $\mat{A}$.
+
+\emph{Na base modal.} Com $\mat{A}=\mat{Q}\mat{\Lambda}\mat{Q}\T$ e
+$\tilde{\vect{e}}=\mat{Q}\T\vect{e}$,
+\[
+\vect{e}\T\mat{A}\vect{e}=(\mat{Q}\T\vect{e})\T\mat{\Lambda}(\mat{Q}\T\vect{e})
+=\tilde{\vect{e}}\T\mat{\Lambda}\tilde{\vect{e}}
+=\sum_{i,j}\tilde e_i\Lambda_{ij}\tilde e_j=\sum_{i=1}^d\lambda_i\tilde e_i^2 ,
+\]
+pois $\Lambda_{ij}=0$ para $i\neq j$ e $\Lambda_{ii}=\lambda_i$. Aplicando
+em $\vect{e}_k$ e usando~\eqref{eq:q5-modal},
+\[
+f(\vect{w}_k)-f^\star=\frac12\sum_{i=1}^d\lambda_i\,\tilde e_{k,i}^2
+=\frac12\sum_{i=1}^d\lambda_i\,(1-\alpha\lambda_i)^{2k}\,\tilde e_{0,i}^2 .
+\]
+
+\emph{A cota.} Tome $\alpha=\alpha^\star$. Pela B.3, os extremos valem
+$1-\alpha^\star\lambda_{\min}=\rho^\star$ e $1-\alpha^\star\lambda_{\max}=-\rho^\star$,
+e todo $\lambda_i$ intermediário fica entre eles:
+$-\rho^\star\le1-\alpha^\star\lambda_i\le\rho^\star$, isto é,
+$|1-\alpha^\star\lambda_i|\le\rho^\star$. Como os dois lados são não negativos,
+elevar à potência $2k$ preserva a desigualdade:
+$(1-\alpha^\star\lambda_i)^{2k}\le(\rho^\star)^{2k}$. O fator
+$\lambda_i\tilde e_{0,i}^2$ é não negativo, pois $\lambda_i>0$
+($\mat{A}\succ0$) e $\tilde e_{0,i}^2\ge0$; multiplicar a desigualdade por ele
+não inverte o sentido. Somando em $i$ e tirando a constante $(\rho^\star)^{2k}$
+da soma,
+\[
+f(\vect{w}_k)-f^\star\le(\rho^\star)^{2k}\,\frac12\sum_{i=1}^d\lambda_i\,\tilde e_{0,i}^2 .
+\]
+Por~\eqref{eq:q5-excesso} em $k=0$, a soma restante é $f(\vect{w}_0)-f^\star$:
+\begin{equation}\label{eq:q5-decaimento}
+\boxed{f(\vect{w}_k)-f^\star\le(\rho^\star)^{2k}\big(f(\vect{w}_0)-f^\star\big)
+=\Big(\frac{\kappa-1}{\kappa+1}\Big)^{2k}\big(f(\vect{w}_0)-f^\star\big) .}
+\end{equation}
+O expoente é $2k$, e não $k$, porque a perda é quadrática no erro: cada passo
+contrai o erro por um fator de no máximo $\rho^\star$, e a perda por $(\rho^\star)^2$.
+
+\subsection{Parte C: Mau condicionamento e padronização como pré-condicionamento}
+
+\paragraph{C.1 --- O ziguezague nas ravinas.}
+Perto do mínimo, as curvas de nível de $f$ são elipses centradas em
+$\vect{w}^\star$, com eixos nas direções dos autovetores de $\mat{A}$. Andando
+uma distância $t$ ao longo do autovetor $i$, a função sobe
+$\tfrac12\lambda_it^2$, de modo que um mesmo nível é atingido a uma distância
+proporcional a $1/\sqrt{\lambda_i}$. A razão entre o maior e o menor semieixo é
+$\sqrt{\lambda_{\max}/\lambda_{\min}}=\sqrt\kappa$: com $\kappa\gg1$, a bacia é
+uma ravina estreita e muito alongada.
+
+O gradiente é perpendicular à curva de nível. Numa elipse alongada, fora dos
+eixos, essa normal aponta quase inteiramente para a parede oposta da ravina, e
+não ao longo dela, onde está $\vect{w}^\star$: o passo é quase ortogonal à
+direção do minimizador. Além disso, o passo é limitado pela direção íngreme
+($\alpha<2/\lambda_{\max}$, pelo lema da descida). Na base modal, o fator
+$1-\alpha\lambda_{\max}$ fica próximo de $-1$, e o erro nessa direção troca de
+sinal a cada iteração (oscilação transversal). Já o fator $1-\alpha\lambda_{\min}$
+fica próximo de $1$, e o erro ao longo da ravina quase não diminui. Mesmo com o
+passo ótimo, a taxa é $\rho^\star=(\kappa-1)/(\kappa+1)\to1$ quando $\kappa\to\infty$.
+
+\paragraph{C.2 --- A padronização produz a matriz de correlação.}
+Sejam $\mat{X}_c=\mat{X}-\vect{1}\vect{\mu}\T$ os dados centrados,
+$s_j^2=\tfrac1N\sum_n(x_{nj}-\bar x_j)^2$ e
+$\mat{D}=\operatorname{diag}(s_1^2,\dots,s_d^2)$. A multiplicação à direita por
+$\mat{D}^{-1/2}=\operatorname{diag}(1/s_1,\dots,1/s_d)$ divide cada coluna $j$
+por $s_j$. Como $\mat{D}^{-1/2}$ é diagonal, $(\mat{D}^{-1/2})\T=\mat{D}^{-1/2}$, e
+\[
+\tilde{\mat{H}}=\frac1N\tilde{\mat{X}}\T\tilde{\mat{X}}
+=\frac1N(\mat{X}_c\mat{D}^{-1/2})\T\mat{X}_c\mat{D}^{-1/2}
+=\mat{D}^{-1/2}\Big(\frac1N\mat{X}_c\T\mat{X}_c\Big)\mat{D}^{-1/2}
+=\mat{D}^{-1/2}\mat{H}\mat{D}^{-1/2} .
+\]
+A multiplicação à esquerda divide a linha $i$ de $\mat{H}$ por $s_i$, e à direita
+divide a coluna $j$ por $s_j$. Como $H_{ij}=\operatorname{Cov}(x_i,x_j)$ e
+$H_{jj}=s_j^2$,
+\[
+\tilde H_{ij}=\frac{H_{ij}}{s_is_j}=\frac{\operatorname{Cov}(x_i,x_j)}{s_is_j}=r_{ij},
+\qquad
+\tilde H_{jj}=\frac{s_j^2}{s_j^2}=1 .
+\]
+Assim, $\tilde{\mat{H}}$ é a matriz de correlação amostral de Pearson. Em
+particular, $\mat{D}=\operatorname{diag}(\mat{H})$.
+
+\paragraph{C.3 --- Condicionamento no dataset $\Dcal$.}
+Com a coluna de bias, $\mat{X}=[\vect{1}\ \ \vect{x}_1\ \ \vect{x}_2]\in\R^{6\times3}$.
+Na versão padronizada, área e idade passam pelo $z$-score, e a coluna de uns é
+mantida, pois sua variância é nula; o deslocamento das médias é absorvido pelo
+bias. Os autovalores de $2\mat{X}\T\mat{X}$ e de $2\tilde{\mat{X}}\T\tilde{\mat{X}}$ são
+\[
+\begin{array}{lccc}
+&\lambda_{\min}&\lambda_{\mathrm{med}}&\lambda_{\max}\\\hline
+\text{bruto}&0{,}8084&97{,}12&11\,894{,}57\\
+\text{padronizado}&10{,}7381&12&13{,}2619
+\end{array}
+\]
+\begin{equation}\label{eq:q5-kappa}
+\boxed{\kappa(2\mat{X}\T\mat{X})\approx14\,714{,}22,\qquad
+\kappa(2\tilde{\mat{X}}\T\tilde{\mat{X}})\approx1{,}2350 .}
+\end{equation}
+A padronização reduz $\kappa$ cerca de $11\,900$ vezes. O valor padronizado tem
+forma fechada. Cada coluna centrada soma zero, logo é ortogonal a $\vect{1}$, e
+\[
+2\tilde{\mat{X}}\T\tilde{\mat{X}}=
+\begin{bmatrix}2N&\vect{0}\T\\\vect{0}&2N\begin{bmatrix}1&r\\r&1\end{bmatrix}\end{bmatrix},
+\]
+com autovalores $2N=12$ e $2N(1\pm r)$, onde $r\approx0{,}1052$ é a correlação
+entre área e idade. Portanto,
+$\kappa=(1+r)/(1-r)$ depende só da correlação. No caso bruto, $\kappa$ é dominado
+pela diferença de escala entre as colunas, já que a idade vale dezenas e a área
+vale unidades.
+
+\paragraph{C.4 --- Equivalência com a descida pré-condicionada.}
+Para a predição não mudar, $\mat{X}_c\vect{\beta}=\tilde{\mat{X}}\tilde{\vect{\beta}}=\mat{X}_c\mat{D}^{-1/2}\tilde{\vect{\beta}}$,
+isto é, $\vect{\beta}=\mat{P}\tilde{\vect{\beta}}$ com $\mat{P}=\mat{D}^{-1/2}$: se a coluna
+$j$ é dividida por $s_j$, o peso correspondente é multiplicado por $s_j$. A perda
+no espaço novo é $\tilde L(\tilde{\vect{\beta}})=L(\mat{P}\tilde{\vect{\beta}})$ e,
+pela regra da cadeia, $\nabla_{\tilde{\vect{\beta}}}\tilde L=\mat{P}\T\nabla_{\vect{\beta}}L=\mat{D}^{-1/2}\nabla_{\vect{\beta}}L$.
+Um passo de descida em $\tilde{\vect{\beta}}$ é
+\[
+\tilde{\vect{\beta}}_{k+1}=\tilde{\vect{\beta}}_k-\alpha\,\mat{D}^{-1/2}\nabla_{\vect{\beta}}L(\vect{\beta}_k).
+\]
+Multiplicando à esquerda por $\mat{D}^{-1/2}$, para voltar à escala original
+($\vect{\beta}=\mat{D}^{-1/2}\tilde{\vect{\beta}}$),
+\begin{equation}\label{eq:q5-pgd}
+\boxed{\vect{\beta}_{k+1}=\vect{\beta}_k-\alpha\,\mat{D}^{-1}\nabla_{\vect{\beta}}L(\vect{\beta}_k),
+\qquad
+\beta_{j,k+1}=\beta_{j,k}-\frac{\alpha}{s_j^2}\big[\nabla L(\vect{\beta}_k)\big]_j .}
+\end{equation}
+Esta é a descida pré-condicionada $\vect{\beta}_{k+1}=\vect{\beta}_k-\alpha\mat{M}^{-1}\nabla L$
+com o pré-condicionador de Jacobi $\mat{M}=\mat{D}=\operatorname{diag}(\mat{H})$: cada
+peso recebe a taxa efetiva $\alpha/s_j^2$.
+
+\subsection{Parte D: Regressão logística e estrita convexidade}
+
+A perda é
+$\mathcal L(\vect{w})=-\frac1N\sum_n\big[c_n\ln\hat y_n+(1-c_n)\ln(1-\hat y_n)\big]+\lambda\norm{\vect{w}}_2^2$,
+com $\hat y_n=\sigma(a_n)$, $a_n=\vect{w}\T\vect{x}_n$,
+$\sigma(z)=1/(1+e^{-z})$ e $\lambda=0{,}1$. As amostras são as de $\Dcal$
+padronizadas, com a coluna de bias unitária, de modo que $\vect{w}\in\R^3$.
+
+\paragraph{D.1 --- O gradiente.}
+Para uma amostra,
+\[
+\frac{\partial}{\partial\hat y_n}\Big(-\big[c_n\ln\hat y_n+(1-c_n)\ln(1-\hat y_n)\big]\Big)
+=-\frac{c_n}{\hat y_n}+\frac{1-c_n}{1-\hat y_n}
+=\frac{\hat y_n-c_n}{\hat y_n(1-\hat y_n)} .
+\]
+Pela propriedade $\sigma'(a)=\sigma(a)(1-\sigma(a))$,
+$\partial\hat y_n/\partial a_n=\hat y_n(1-\hat y_n)$, que cancela o denominador.
+Como $a_n=\sum_iw_ix_{ni}$, temos $\partial a_n/\partial w_i=x_{ni}$, ou seja,
+$\nabla_{\vect{w}}a_n=\vect{x}_n$. Pela regra da cadeia, o termo da amostra $n$
+contribui com $\tfrac1N(\hat y_n-c_n)\vect{x}_n$. Para o regularizador,
+$\partial(\lambda\sum_iw_i^2)/\partial w_i=2\lambda w_i$, isto é,
+$\nabla(\lambda\norm{\vect{w}}_2^2)=2\lambda\vect{w}$. Como as colunas de
+$\mat{X}\T$ são os $\vect{x}_n$,
+\begin{equation}\label{eq:q5-grad-log}
+\boxed{\nabla_{\vect{w}}\mathcal L(\vect{w})
+=\frac1N\sum_{n=1}^N(\hat y_n-c_n)\vect{x}_n+2\lambda\vect{w}
+=\frac1N\mat{X}\T(\hat{\vect{y}}-\vect{c})+2\lambda\vect{w} .}
+\end{equation}
+
+\paragraph{D.2 --- Não há solução em forma fechada.}
+A condição de otimalidade é
+\[
+\frac1N\mat{X}\T\big(\sigma(\mat{X}\vect{w})-\vect{c}\big)+2\lambda\vect{w}=\vect{0},
+\]
+com $\sigma$ aplicada entrada a entrada. Nos mínimos quadrados, a mesma condição
+é o sistema linear $\mat{X}\T\mat{X}\vect{w}=\mat{X}\T\vect{y}$. Aqui $\vect{w}$ aparece ao
+mesmo tempo de forma linear, em $2\lambda\vect{w}$, e dentro de exponenciais, em
+$\sigma$: o sistema é não linear e transcendental. Já o caso escalar
+$x+e^x=0$ não tem solução expressa por funções elementares, e não há
+manipulação matricial que isole $\vect{w}$. Por isso, o minimizador precisa ser
+aproximado por um método iterativo, como a descida do gradiente.
+
+\paragraph{D.3 --- A Hessiana e a estrita convexidade.}
+Derivando~\eqref{eq:q5-grad-log}, só $\hat y_n$ depende de $\vect{w}$, com
+$\nabla_{\vect{w}}\hat y_n=\hat y_n(1-\hat y_n)\vect{x}_n$:
+\[
+\nabla^2_{\vect{w}}\mathcal L(\vect{w})
+=\frac1N\sum_{n=1}^N\hat y_n(1-\hat y_n)\,\vect{x}_n\vect{x}_n\T+2\lambda\mat{I}
+=\frac1N\mat{X}\T\mat{S}\mat{X}+2\lambda\mat{I},
+\qquad
+\mat{S}=\operatorname{diag}\big(\hat y_n(1-\hat y_n)\big).
+\]
+\emph{Cota inferior.} Como $\hat y_n\in(0,1)$, cada
+$s_n=\hat y_n(1-\hat y_n)\in(0,\tfrac14]$, logo $\mat{S}\succeq0$. Para todo
+$\vect{v}$,
+\[
+\vect{v}\T\mat{X}\T\mat{S}\mat{X}\vect{v}=\sum_{n=1}^Ns_n(\vect{x}_n\T\vect{v})^2\ge0,
+\qquad\text{logo}\qquad
+\vect{v}\T\nabla^2\mathcal L\,\vect{v}\ge2\lambda\norm{\vect{v}}_2^2,
+\]
+isto é, $\nabla^2\mathcal L(\vect{w})\succeq2\lambda\mat{I}\succ0$ para todo
+$\vect{w}\in\R^3$. A primeira soma pode ser nula (quando $\mat{X}\vect{v}=\vect{0}$);
+a positividade estrita vem do regularizador, sem hipótese sobre o posto de $\mat{X}$.
+
+\emph{Consequências.} Uma Hessiana definida positiva em todo ponto torna
+$\mathcal L$ estritamente convexa, e uma função estritamente convexa tem no máximo
+um minimizador. A existência não decorre só disso: $e^x$ é estritamente
+convexa e não tem mínimo. Ela vem do regularizador. A entropia cruzada é não
+negativa, logo $\mathcal L(\vect{w})\ge\lambda\norm{\vect{w}}_2^2\to\infty$
+quando $\norm{\vect{w}}_2\to\infty$; o mínimo da função contínua $\mathcal L$ é
+atingido numa bola limitada. Logo, existe um único minimizador global
+$\hat{\vect{w}}$. Por cima, como $s_n\le\tfrac14$,
+\[
+2\lambda\mat{I}\preceq\nabla^2\mathcal L(\vect{w})\preceq
+\Big(\frac{\lambda_{\max}(\mat{X}\T\mat{X})}{4N}+2\lambda\Big)\mat{I}=:L\,\mat{I}.
+\]
+Pela Parte A, $\mathcal L$ é $L$-suave, e todo passo $0<\alpha<2/L$ decresce a
+perda. Com curvatura entre $2\lambda$ e $L$ em todas as direções, a convergência
+para $\hat{\vect{w}}$ é geométrica, com número de condição no máximo $L/(2\lambda)$,
+como na Parte B.
+
+\emph{Classes separáveis.} Se existe $\vect{w}$ com $\vect{w}\T\vect{x}_n>0$ para
+$c_n=1$ e $\vect{w}\T\vect{x}_n<0$ para $c_n=0$, então, sem regularização, tome
+$t\vect{w}$ com $t\to\infty$. Para $c_n=1$, $\hat y_n=\sigma(t\,\vect{w}\T\vect{x}_n)\to1$
+e $-\ln\hat y_n\to0$; para $c_n=0$, $\hat y_n\to0$ e $-\ln(1-\hat y_n)\to0$. A
+perda tende a $0$, mas nunca vale $0$: o ínfimo não é atingido, não existe
+minimizador, e a descida do gradiente faz $\norm{\vect{w}}_2$ crescer sem
+limite. O termo $\lambda\norm{\vect{w}}_2^2$ cresce com $\norm{\vect{w}}_2$, impede
+essa fuga e garante um minimizador finito.
+
+\paragraph{D.4 --- Treinamento por descida do gradiente.}
+Implementamos a descida do gradiente com passo fixo $\alpha=1/L$, com
+$L=\lambda_{\max}(\mat{X}\T\mat{X})/(4N)+2\lambda\approx0{,}4763$, ponto inicial
+aleatório (semente $431$) e parada quando $\norm{\nabla\mathcal L}_2<10^{-12}$,
+o que ocorreu em $22$ iterações. O resultado é
+\[
+\boxed{\hat{\vect{w}}\approx(-0{,}41536,\ 0{,}90672,\ -0{,}22994)\T,
+\qquad\mathcal L(\hat{\vect{w}})\approx0{,}491761,}
+\]
+na ordem (bias, área, idade). Classificando como $1$ quando $\hat y_n\ge\tfrac12$:
+\[
+\begin{array}{ccccccc}
+n&1&2&3&4&5&6\\\hline
+\hat y_n&0{,}3314&0{,}4587&0{,}6265&0{,}2724&0{,}6816&0{,}1277\\
+\text{previsto}&0&0&1&0&1&0\\
+c_n&0&0&1&0&1&0
+\end{array}
+\]
+A acurácia no treino é $6/6=100\%$. No ótimo, os autovalores da Hessiana são
+$0{,}339$, $0{,}408$ e $0{,}453$, todos entre $2\lambda=0{,}2$ e $L$, como
+previsto na D.3. O gradiente analítico foi conferido por diferenças centrais.
+
+\emph{Brutos contra padronizados.} Após $2000$ iterações com $\alpha=1/L$ em cada
+caso, partindo de $\vect{w}=\vect{0}$, o gradiente nos dados padronizados é
+$\norm{\nabla\mathcal L}_2\approx3\cdot10^{-17}$, com $\kappa(\nabla^2\mathcal L)\approx1{,}34$,
+enquanto nos dados brutos ainda é $\norm{\nabla\mathcal L}_2\approx1{,}1\cdot10^{-2}$,
+com $\kappa(\nabla^2\mathcal L)\approx726$. As perdas finais não são
+comparáveis entre si, porque o termo $\lambda\norm{\vect{w}}_2^2$ age sobre pesos
+em escalas diferentes e define problemas distintos; o critério justo é a norma do
+gradiente, que mede a distância de cada execução ao seu próprio ótimo.
+
+\subsection{Verificação numérica}
+\label{sec:q5-verificacao}
+
+O script \cod{src/questao5.py} confere, com tolerância $10^{-12}$:
+\begin{itemize}
+\item C.2: $\mat{D}^{-1/2}\mat{H}\mat{D}^{-1/2}=\tfrac1N\tilde{\mat{X}}\T\tilde{\mat{X}}$, diagonal unitária e igualdade com \cod{np.corrcoef};
+\item C.3: $\kappa$ por autovalores contra \cod{np.linalg.cond};
+\item D.1: gradiente analítico contra diferenças finitas centrais;
+\item D.3--D.4: autovalores da Hessiana em $[2\lambda,L]$ e $\norm{\nabla\mathcal L(\hat{\vect{w}})}_2<10^{-12}$.
+\end{itemize}
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 5}
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{q5:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Questão 5 e instruções gerais. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 21 nov. 2026.
+
+\end{thebibliography}
+\endgroup
