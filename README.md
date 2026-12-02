@@ -55,7 +55,7 @@ Para executar uma questão individualmente, troque o número no comando:
 uv run python src/questao1.py
 ```
 
-**Situação atual:** as validações ainda não foram implementadas. Os scripts informam quais questões estão pendentes e retornam erro até que sejam concluídas.
+A execução geral roda as validações numéricas das questões 1 a 6. A discussão teórica do item B.2 da Questão 1 está no relatório.
 
 Use NumPy nas rotinas de cálculo e nos algoritmos, e Matplotlib para gerar gráficos. Fixe uma semente nos experimentos aleatórios e registre as condições necessárias para reproduzir os resultados.
 
