@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 TOL = 1e-12
-SEMENTE = 0
+SEMENTE = 431
 PASTA_FIGURAS = Path(__file__).resolve().parent.parent / "figuras"
 
 # Matriz-toy B (b3 = b1 + b2), alvo y_B, ponto inicial e parâmetro da Ridge.
