@@ -1,3 +1,434 @@
 \section{Questão 2: Regressão linear, posto e mínimos quadrados}
+\label{sec:q2}
 
-% Conteúdo a ser desenvolvido pela equipe.
+Usamos o dataset $\Dcal$ da Questão~1 (\cref{sec:q1}), conforme o
+enunciado~\cite{q2:enunciado}: $N=6$ amostras com área $x_{i1}$ (em dezenas
+de m$^2$), idade $x_{i2}$ (em anos) e preço $y_i$ (em centenas de milhares de
+reais), e o ponto de consulta $\xnovo=(6{,}0;\ 20{,}0)\T$. A conferência
+numérica está em \cod{src/questao2.py}, com tolerância absoluta $10^{-12}$
+(seção~\ref{sec:q2-verificacao}).
+
+\subsection{Parte A: Formulação matricial, tipos de sistemas e posto}
+
+\paragraph{A.1 --- Matriz de design e vetor de alvos.}
+Cada linha da matriz de design corresponde a uma amostra $i$ e tem a forma
+$(1,\ x_{i1},\ x_{i2})$, em que a primeira entrada $x_0=1$ multiplica o termo
+de \emph{bias} $w_0$. Empilhando as $N=6$ amostras:
+\begin{equation}\label{eq:q2-a1}
+\mat{X} =
+\begin{bmatrix}
+  1 & 5{,}0 & 30{,}0 \\
+  1 & 7{,}0 & 38{,}0 \\
+  1 & 9{,}0 & 40{,}0 \\
+  1 & 3{,}5 & 19{,}0 \\
+  1 & 8{,}0 & 15{,}0 \\
+  1 & 2{,}0 & 35{,}0
+\end{bmatrix} \in \R^{6 \times 3},
+\qquad
+\vect{y} =
+\begin{bmatrix}
+  2{,}5 \\ 3{,}8 \\ 4{,}2 \\ 1{,}9 \\ 4{,}5 \\ 1{,}2
+\end{bmatrix} \in \R^{6}.
+\end{equation}
+As colunas de $\mat{X}$ são, respectivamente, o vetor de uns $\vect{1}$, a
+área $\vect{x}_1$ e a idade $\vect{x}_2$.
+
+\paragraph{A.2 --- Classificação do sistema e Teorema de Rouché--Capelli.}
+O sistema $\mat{X}\vect{w}=\vect{y}$, com $\vect{w}=(w_0;\ w_1;\ w_2)\T$,
+possui $N=6$ equações e $d+1=3$ incógnitas. Como há mais equações do que
+incógnitas, ele é \emph{sobredeterminado}.
+
+\emph{Posto por eliminação gaussiana.} Escalonamos a matriz aumentada
+$[\mat{X}\mid\vect{y}]$; as três primeiras colunas do resultado fornecem
+também o escalonamento de $\mat{X}$. As operações elementares são:
+\begin{enumerate}
+  \item Coluna 1 (pivô $1$): $L_i \leftarrow L_i - L_1$, para $i = 2, \dots, 6$.
+  \item Coluna 2 (pivô $2$): $L_3 \leftarrow L_3 - 2L_2$,\;
+        $L_4 \leftarrow L_4 + \tfrac{3}{4}L_2$,\;
+        $L_5 \leftarrow L_5 - \tfrac{3}{2}L_2$,\;
+        $L_6 \leftarrow L_6 + \tfrac{3}{2}L_2$.
+  \item Coluna 3 (pivô $-6$): $L_4 \leftarrow L_4 - \tfrac{5}{6}L_3$,\;
+        $L_5 \leftarrow L_5 - \tfrac{9}{2}L_3$,\;
+        $L_6 \leftarrow L_6 + \tfrac{17}{6}L_3$.
+  \item Coluna 4 (pivô $\tfrac{9}{8}$): $L_5 \leftarrow L_5 - \tfrac{164}{45}L_4$,\;
+        $L_6 \leftarrow L_6 + \tfrac{76}{45}L_4$.
+\end{enumerate}
+As formas escalonadas resultantes são
+\[
+\mat{X} \;\sim\;
+\begin{bmatrix}
+  1 & 5 & 30 \\
+  0 & 2 & 8  \\
+  0 & 0 & -6 \\
+  0 & 0 & 0  \\
+  0 & 0 & 0  \\
+  0 & 0 & 0
+\end{bmatrix},
+\qquad
+[\mat{X} \mid \vect{y}] \;\sim\;
+\left[\begin{array}{ccc|c}
+  1 & 5 & 30 & 2{,}5   \\
+  0 & 2 & 8  & 1{,}3   \\
+  0 & 0 & -6 & -0{,}9  \\
+  0 & 0 & 0  & 1{,}125 \\
+  0 & 0 & 0  & 0       \\
+  0 & 0 & 0  & 0
+\end{array}\right].
+\]
+A forma escalonada de $\mat{X}$ tem três pivôs não nulos ($1$, $2$ e $-6$),
+logo $\rk(\mat{X})=3$: $\mat{X}$ tem posto coluna completo. A de
+$[\mat{X}\mid\vect{y}]$ apresenta um quarto pivô, $\tfrac{9}{8}=1{,}125\neq0$,
+na coluna de $\vect{y}$, logo $\rk([\mat{X}\mid\vect{y}])=4$.
+
+\emph{Incompatibilidade.} O Teorema de Rouché--Capelli afirma que um sistema
+linear $\mat{X}\vect{w}=\vect{y}$ admite solução se, e somente se,
+$\rk(\mat{X})=\rk([\mat{X}\mid\vect{y}])$. Aqui,
+\begin{equation}\label{eq:q2-a2}
+\boxed{\rk(\mat{X}) = 3 < 4 = \rk([\mat{X} \mid \vect{y}]),}
+\end{equation}
+logo o sistema é incompatível: não existe $\vect{w}\in\R^3$ tal que
+$\mat{X}\vect{w}=\vect{y}$. Isso se vê diretamente na forma escalonada, cuja
+quarta linha codifica a equação
+$0\cdot w_0+0\cdot w_1+0\cdot w_2=1{,}125$, que é impossível; é o sinal
+mecânico de incompatibilidade visto na Aula~2~\cite{q2:disciplina}.
+
+\emph{Interpretação geométrica.} O produto
+$\mat{X}\vect{w}=w_0\vect{1}+w_1\vect{x}_1+w_2\vect{x}_2$ é uma combinação
+linear das colunas de $\mat{X}$. Portanto o conjunto de todos os vetores que
+o modelo consegue produzir é
+\[
+\Col(\mat{X}) = \{\mat{X}\vect{w} : \vect{w} \in \R^3\},
+\]
+um subespaço de dimensão $3$ dentro de $\R^6$. Acrescentar $\vect{y}$ às
+colunas aumenta o posto, o que significa que $\vect{y}$ é linearmente
+independente de $\vect{1}$, $\vect{x}_1$ e $\vect{x}_2$, ou seja,
+$\vect{y}\notin\Col(\mat{X})$. O vetor de preços observado está \emph{fora} do
+subespaço tridimensional alcançável pelo modelo, e nenhuma escolha de pesos o
+atinge exatamente.
+
+\emph{Interpretação física.} Em dados reais, o preço observado é
+$y_i=w_0+w_1x_{i1}+w_2x_{i2}+\varepsilon_i$, em que $\varepsilon_i$ reúne
+ruído de medição e todos os fatores não modelados (localização, acabamento,
+condições de mercado etc.). Com $6$ observações e apenas $3$ parâmetros, seria
+uma coincidência excepcional que os $6$ ruídos se cancelassem de modo a
+colocar $\vect{y}$ exatamente em um subespaço de dimensão $3$. A
+incompatibilidade é, portanto, a situação esperada, e não um defeito dos
+dados. A pergunta deixa de ser ``qual $\vect{w}$ resolve o sistema?'' e passa a
+ser ``qual $\vect{w}$ torna $\mat{X}\vect{w}$ o mais próximo possível de
+$\vect{y}$?'', o que motiva os mínimos quadrados da Parte~B.
+
+\paragraph{A.3 --- Multicolinearidade exata ($x_3 = 2{,}5\, x_1$).}
+Seja $\mat{X}_4=[\vect{1}\ \ \vect{x}_1\ \ \vect{x}_2\ \ \vect{x}_3]\in\R^{6\times4}$
+com $\vect{x}_3=2{,}5\,\vect{x}_1$.
+
+\emph{Posto de $\mat{X}_4$.} A nova coluna é múltiplo de uma coluna existente,
+logo $\vect{x}_3\in\Col(\mat{X})$ e $\Col(\mat{X}_4)=\Col(\mat{X})$. Assim,
+$\rk(\mat{X}_4)=\rk(\mat{X})=3<4$. Equivalentemente, o vetor
+$\vect{n}=(0;\ 2{,}5;\ 0;\ -1)\T$ satisfaz
+$\mat{X}_4\vect{n}=2{,}5\,\vect{x}_1-\vect{x}_3=\vect{0}$, e o núcleo de
+$\mat{X}_4$ é a reta $\mathcal{N}(\mat{X}_4)=\operatorname{span}\{\vect{n}\}$
+(pelo Teorema do Núcleo e da Imagem, $\dim\mathcal{N}(\mat{X}_4)=4-3=1$).
+
+\emph{Posto da matriz de Gram.} Para qualquer matriz $\mat{M}$, vale
+$\mathcal{N}(\mat{M}\T\mat{M})=\mathcal{N}(\mat{M})$. De fato, se
+$\mat{M}\vect{v}=\vect{0}$, então $\mat{M}\T\mat{M}\vect{v}=\vect{0}$;
+reciprocamente, se $\mat{M}\T\mat{M}\vect{v}=\vect{0}$, então
+\[
+0 = \vect{v}\T\mat{M}\T\mat{M}\vect{v} = \norm{\mat{M}\vect{v}}_2^2
+\;\Longrightarrow\; \mat{M}\vect{v} = \vect{0}.
+\]
+Como $\mat{X}_4$ e $\mat{X}_4\T\mat{X}_4$ têm ambas $4$ colunas e o mesmo
+núcleo, têm o mesmo posto:
+\begin{equation}\label{eq:q2-a3}
+\boxed{\rk(\mat{X}_4\T\mat{X}_4) = \rk(\mat{X}_4) = 3 < 4 .}
+\end{equation}
+A matriz de Gram $\mat{X}_4\T\mat{X}_4\in\R^{4\times4}$ é, portanto,
+singular: $\det(\mat{X}_4\T\mat{X}_4)=0$ e ela possui um autovalor nulo, com
+autovetor na direção de $\vect{n}$. Numericamente, os autovalores obtidos são
+$1{,}5\times10^{-12}$ (zero a menos de arredondamento), $\num{0,4052}$,
+$\num{291,06}$ e $\num{7175,10}$.
+
+\emph{Multicolinearidade exata e unicidade de $\vect{w}$.} Há multicolinearidade
+exata quando uma coluna da matriz de design é combinação linear exata das
+demais, ou seja, quando o núcleo da matriz de design não é trivial. Nesse caso,
+as equações normais $\mat{X}_4\T\mat{X}_4\vect{w}=\mat{X}_4\T\vect{y}$
+continuam tendo solução (o lado direito sempre pertence a
+$\Col(\mat{X}_4\T)=\Col(\mat{X}_4\T\mat{X}_4)$), mas não uma única: se
+$\vect{w}^\star$ é solução, então
+\[
+\mat{X}_4\T\mat{X}_4(\vect{w}^\star + t\,\vect{n})
+= \mat{X}_4\T\mat{X}_4\vect{w}^\star + t\,\mat{X}_4\T\underbrace{\mat{X}_4\vect{n}}_{\vect{0}}
+= \mat{X}_4\T\vect{y}, \qquad \forall\, t \in \R .
+\]
+Há infinitos minimizadores, formando a reta
+$\{\vect{w}^\star+t\,\vect{n}:t\in\R\}$. Explicitamente, usando a solução
+$\hat{\vect{w}}$ do modelo original (Parte~B), todos os vetores
+$\vect{w}(s)=(\hat w_0;\ \hat w_1-2{,}5\,s;\ \hat w_2;\ s)\T$, com $s\in\R$,
+são ótimos. O modelo só consegue determinar a \emph{soma} do efeito da área,
+$w_1+2{,}5\,w_3=\hat w_1$; como esse efeito é dividido entre $w_1$ e $w_3$ é
+arbitrário. Os coeficientes individuais perdem interpretação: com $s$ grande,
+$w_1$ e $w_3$ assumem valores enormes e de sinais opostos que se cancelam.
+
+\emph{As previsões continuam únicas.} Para quaisquer dois minimizadores
+$\vect{w}$ e $\vect{w}'=\vect{w}+t\,\vect{n}$,
+$\mat{X}_4\vect{w}'=\mat{X}_4\vect{w}+t\,\mat{X}_4\vect{n}=\mat{X}_4\vect{w}$.
+Logo $\hat{\vect{y}}=\mat{X}_4\vect{w}$ é único, assim como o resíduo.
+Geometricamente, $\hat{\vect{y}}$ é a projeção ortogonal de $\vect{y}$ sobre
+$\Col(\mat{X}_4)$, e a projeção sobre um subespaço é única, qualquer que seja
+o conjunto (possivelmente redundante) de vetores usado para gerá-lo. Como
+$\Col(\mat{X}_4)=\Col(\mat{X})$, as previsões são exatamente as mesmas do
+modelo original de três colunas. A multicolinearidade exata prejudica a
+\emph{identificabilidade dos parâmetros}, mas não a capacidade preditiva nos
+pontos de treino. No script, os vetores $\vect{w}(t)$ para
+$t\in\{-2,0,1,5\}$ diferem muito entre si, mas todos produzem o mesmo
+$\hat{\vect{y}}$ e a mesma norma de resíduo,
+$\norm{\vect{y}-\mat{X}_4\vect{w}(t)}_2=\num{0,48903}$.
+
+\subsection{Parte B: Mínimos quadrados e interpretação}
+
+\paragraph{B.1 --- Equações normais.}
+A entrada $(j,k)$ de $\mat{X}\T\mat{X}$ é o produto interno entre as colunas
+$j$ e $k$ de $\mat{X}$, e a entrada $j$ de $\mat{X}\T\vect{y}$ é o produto
+interno entre a coluna $j$ e $\vect{y}$:
+\[
+\mat{X}\T\mat{X} =
+\begin{bmatrix}
+  N              & \sum x_{i1}        & \sum x_{i2} \\
+  \sum x_{i1}    & \sum x_{i1}^2      & \sum x_{i1}x_{i2} \\
+  \sum x_{i2}    & \sum x_{i1}x_{i2}  & \sum x_{i2}^2
+\end{bmatrix}
+=
+\begin{bmatrix}
+  6      & 34{,}5    & 177     \\
+  34{,}5 & 235{,}25  & 1032{,}5 \\
+  177    & 1032{,}5  & 5755
+\end{bmatrix},
+\]
+\[
+\mat{X}\T\vect{y} =
+\begin{bmatrix}
+  \sum y_i \\ \sum x_{i1}y_i \\ \sum x_{i2}y_i
+\end{bmatrix}
+=
+\begin{bmatrix}
+  18{,}1 \\ 121{,}95 \\ 533
+\end{bmatrix}.
+\]
+Por exemplo, $\sum x_{i1}^2=25+49+81+12{,}25+64+4=235{,}25$ e
+$\sum x_{i2}y_i=75+144{,}4+168+36{,}1+67{,}5+42=533$. Como $\rk(\mat{X})=3$,
+pelo resultado $\mathcal{N}(\mat{X}\T\mat{X})=\mathcal{N}(\mat{X})=\{\vect{0}\}$
+do item A.3, a matriz $\mat{X}\T\mat{X}$ é invertível e as equações normais
+$\mat{X}\T\mat{X}\hat{\vect{w}}=\mat{X}\T\vect{y}$ têm solução única.
+
+\emph{Eliminação gaussiana.} Escalonamos a matriz aumentada
+$[\mat{X}\T\mat{X}\mid\mat{X}\T\vect{y}]$:
+\[
+\left[\begin{array}{ccc|c}
+  6      & 34{,}5    & 177      & 18{,}1   \\
+  34{,}5 & 235{,}25  & 1032{,}5 & 121{,}95 \\
+  177    & 1032{,}5  & 5755     & 533
+\end{array}\right]
+\xrightarrow[\;L_3 \leftarrow L_3 - 29{,}5\,L_1\;]{\;L_2 \leftarrow L_2 - 5{,}75\,L_1\;}
+\left[\begin{array}{ccc|c}
+  6 & 34{,}5    & 177     & 18{,}1   \\
+  0 & 36{,}875  & 14{,}75 & 17{,}875 \\
+  0 & 14{,}75   & 533{,}5 & -0{,}95
+\end{array}\right]
+\]
+\[
+\xrightarrow{\;L_3 \leftarrow L_3 - 0{,}4\,L_2\;}
+\left[\begin{array}{ccc|c}
+  6 & 34{,}5    & 177     & 18{,}1   \\
+  0 & 36{,}875  & 14{,}75 & 17{,}875 \\
+  0 & 0         & 527{,}6 & -8{,}1
+\end{array}\right].
+\]
+Os multiplicadores são $34{,}5/6=5{,}75$, $177/6=29{,}5$ e
+$14{,}75/36{,}875=0{,}4$. Os pivôs são todos não nulos, e
+$\det(\mat{X}\T\mat{X})=6\cdot36{,}875\cdot527{,}6=\num{116731,5}\neq0$, o que
+confirma a invertibilidade.
+
+\emph{Substituição regressiva.}
+\begin{align*}
+\hat w_2 &= \frac{-8{,}1}{527{,}6} = -\frac{81}{5276} \approx -\num{0,015353}, \\[4pt]
+\hat w_1 &= \frac{17{,}875 - 14{,}75\,\hat w_2}{36{,}875}
+          = \frac{382\,013}{778\,210} \approx \num{0,490887}, \\[4pt]
+\hat w_0 &= \frac{18{,}1 - 34{,}5\,\hat w_1 - 177\,\hat w_2}{6}
+          = \frac{151\,043}{233\,463} \approx \num{0,646968} .
+\end{align*}
+\begin{equation}\label{eq:q2-b1}
+\boxed{\hat{\vect{w}} = \left(\tfrac{151\,043}{233\,463};\ \tfrac{382\,013}{778\,210};\ -\tfrac{81}{5276}\right)\T
+\approx (\num{0,646968};\ \num{0,490887};\ -\num{0,015353})\T .}
+\end{equation}
+\cod{np.linalg.solve} e \cod{np.linalg.lstsq} fornecem o mesmo vetor, com
+diferença máxima da ordem de $10^{-14}$.
+
+\emph{Interpretação dos pesos.} Mantida a idade fixa, cada dezena de m$^2$
+adicional aumenta o preço previsto em cerca de $0{,}49$ centena de milhar,
+ou seja, cerca de R\$~49 mil. Mantida a área fixa, cada ano de idade reduz o
+preço em cerca de $0{,}0154$ centena de milhar, ou seja, cerca de
+R\$~1{,}5 mil.
+
+\paragraph{B.2 --- Ortogonalidade do resíduo.}
+Seja $f(\vect{w})=\norm{\mat{X}\vect{w}-\vect{y}}_2^2
+=\vect{w}\T\mat{X}\T\mat{X}\vect{w}-2\vect{y}\T\mat{X}\vect{w}+\vect{y}\T\vect{y}$.
+Seu gradiente é
+\[
+\nabla f(\vect{w}) = 2\mat{X}\T\mat{X}\vect{w} - 2\mat{X}\T\vect{y}
+                   = -2\,\mat{X}\T(\vect{y} - \mat{X}\vect{w}).
+\]
+No minimizador, a condição de primeira ordem $\nabla f(\hat{\vect{w}})=\vect{0}$
+é exatamente a equação normal (Aula~3~\cite{q2:disciplina}) e fornece
+\begin{equation}\label{eq:q2-b2}
+\boxed{\mat{X}\T\underbrace{(\vect{y} - \mat{X}\hat{\vect{w}})}_{\hat{\vect{e}}} = \vect{0}
+\quad\Longleftrightarrow\quad
+\inner{\vect{c}_j}{\hat{\vect{e}}} = 0, \quad j = 0, 1, 2,}
+\end{equation}
+em que $\vect{c}_j$ é a $j$-ésima coluna de $\mat{X}$. Ou seja,
+$\hat{\vect{e}}$ é ortogonal a cada coluna de $\mat{X}$ e, por linearidade, a
+todo vetor de $\Col(\mat{X})$: para todo $\vect{v}=\mat{X}\vect{a}$, temos
+$\inner{\vect{v}}{\hat{\vect{e}}}=\vect{a}\T\mat{X}\T\hat{\vect{e}}=0$. Em
+particular, como a primeira coluna é $\vect{1}$, os resíduos somam zero:
+$\sum_i\hat e_i=0$.
+
+\emph{Por que a ortogonalidade caracteriza a menor distância.} Para qualquer
+$\vect{w}\in\R^3$, escrevemos
+\[
+\vect{y} - \mat{X}\vect{w}
+= \underbrace{(\vect{y} - \mat{X}\hat{\vect{w}})}_{\hat{\vect{e}}}
++ \underbrace{\mat{X}(\hat{\vect{w}} - \vect{w})}_{\in\, \Col(\mat{X})}.
+\]
+Os dois termos são ortogonais, logo, pelo Teorema de Pitágoras,
+\[
+\norm{\vect{y} - \mat{X}\vect{w}}_2^2
+= \norm{\hat{\vect{e}}}_2^2 + \norm{\mat{X}(\hat{\vect{w}} - \vect{w})}_2^2
+\;\ge\; \norm{\hat{\vect{e}}}_2^2,
+\]
+com igualdade se, e somente se, $\mat{X}\vect{w}=\mat{X}\hat{\vect{w}}$. Assim,
+$\hat{\vect{y}}=\mat{X}\hat{\vect{w}}$ é o ponto de $\Col(\mat{X})$ mais
+próximo de $\vect{y}$: é o ``pé da perpendicular'' baixada de $\vect{y}$ até o
+subespaço. Qualquer outro ponto do subespaço acrescenta uma componente
+$\mat{X}(\hat{\vect{w}}-\vect{w})$ ortogonal a $\hat{\vect{e}}$, que só pode
+aumentar a distância. Essa decomposição também mostra que $\hat{\vect{w}}$ é
+mínimo global, e não apenas ponto crítico.
+
+Numericamente, o resíduo é
+\[
+\hat{\vect{e}} \approx
+(-\num{0,1408};\ \num{0,3002};\ -\num{0,2508};\ -\num{0,1734};\ \num{0,1562};\ \num{0,1086})\T,
+\qquad \norm{\hat{\vect{e}}}_2^2 = \frac{11\,166\,407}{46\,692\,600} \approx \num{0,2391},
+\]
+e $\norm{\mat{X}\T\hat{\vect{e}}}_\infty\approx3{,}3\times10^{-14}$, abaixo da
+tolerância $10^{-10}$; com aritmética racional exata,
+$\mat{X}\T\hat{\vect{e}}=\vect{0}$. A decomposição de Pitágoras também se
+verifica: $\norm{\vect{y}}_2^2=63{,}63=\norm{\hat{\vect{y}}}_2^2+\norm{\hat{\vect{e}}}_2^2$,
+com $\inner{\hat{\vect{y}}}{\hat{\vect{e}}}\approx-2{,}8\times10^{-15}$.
+
+\paragraph{B.3 --- Previsão em $\xnovo$ e comparação com o $k$-NN.}
+Com os pesos de~\eqref{eq:q2-b1},
+\[
+\hat y_{\text{lin}}
+= \hat w_0 + 6\,\hat w_1 + 20\,\hat w_2
+= \frac{3\,834\,907}{1\,167\,315}
+\approx \num{3,2852},
+\]
+ou seja, cerca de R\$~328{,}5 mil. Na Questão~1, o $k$-NN de regressão com
+$k=3$ e distância $L_2$ nos dados brutos usa as amostras $4$, $5$ e $1$ e
+prevê $\hat y_{\text{novo}}^{(k=3)}=89/30\approx\num{2,9667}$
+(equação~\eqref{eq:q1-knn}). Assim,
+\begin{equation}\label{eq:q2-b3}
+\boxed{\hat y_{\text{lin}} \approx \num{3,2852},\qquad
+\hat y_{k\text{NN}} = \tfrac{89}{30} \approx \num{2,9667},\qquad
+\hat y_{\text{lin}} - \hat y_{k\text{NN}} \approx \num{0,3186},}
+\end{equation}
+uma diferença de cerca de R\$~32 mil.
+
+\emph{Diferença conceitual: global paramétrico versus local não paramétrico.}
+\begin{itemize}
+\item \textbf{Mínimos quadrados (paramétrico, global).} O modelo supõe uma
+  forma funcional fixa, $y\approx w_0+w_1x_1+w_2x_2$, com um número fixo de
+  parâmetros ($3$), independente de $N$. Todos os $6$ pontos contribuem para
+  $\hat{\vect{w}}$ por meio de $\mat{X}\T\mat{X}$ e $\mat{X}\T\vect{y}$. Depois
+  do treino, os dados podem ser descartados, e a previsão é um produto interno
+  de custo $O(d)$. A previsão em $\xnovo$ usa a \emph{tendência global}: em
+  média, mais área valoriza e mais idade desvaloriza. Como $\xnovo$ tem área
+  acima da média ($6>5{,}75$) e idade abaixo da média ($20<29{,}5$), o modelo
+  empurra o preço para cima.
+\item \textbf{$k$-NN (não paramétrico, local).} Não há forma funcional nem
+  treino: o ``modelo'' é o próprio conjunto de dados, que precisa ser
+  armazenado. Cada previsão exige calcular as $N$ distâncias, com custo
+  $O(Nd)$, e depende apenas dos $k=3$ vizinhos; as outras três amostras não
+  influenciam o resultado. A previsão é uma média local, sempre contida no
+  intervalo dos alvos dos vizinhos. Aqui, o vizinho mais próximo (amostra 4,
+  área $3{,}5$ e preço $1{,}9$) puxa a média para baixo, embora tenha área bem
+  menor que a de $\xnovo$.
+\end{itemize}
+A diferença também reflete o efeito de escala discutido no item A.2 da
+Questão~1: nos dados brutos, a distância $L_2$ é dominada pela idade, e o
+ranking de vizinhança coincide com a ordenação por $|x_{i2}-20|$. O $k$-NN
+escolhe vizinhos quase só pela idade, ignorando a área, que é o atributo de
+maior peso no modelo linear. O modelo linear não sofre desse problema, porque
+os coeficientes $\hat w_j$ absorvem a escala de cada atributo. Em síntese, os
+mínimos quadrados trocam flexibilidade por estabilidade (mais viés, menos
+variância e extrapolação natural), enquanto o $k$-NN faz o contrário: adapta-se
+a relações não lineares sem supor forma alguma, à custa de mais variância,
+dependência da métrica e da escala e incapacidade de extrapolar.
+
+\subsection{Verificação numérica}
+\label{sec:q2-verificacao}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Resultados analíticos e numéricos da Questão 2.}
+\label{tab:q2-verificacao}
+\begin{tabular}{lll}
+\toprule
+Quantidade & Valor analítico & Valor do script\\
+\midrule
+$\rk(\mat{X})$, $\rk([\mat{X}\mid\vect{y}])$ & $3$, $4$ & $3$, $4$\\
+$\rk(\mat{X}_4)$, $\rk(\mat{X}_4\T\mat{X}_4)$ & $3$, $3$ & $3$, $3$\\
+$\lambda_{\min}(\mat{X}_4\T\mat{X}_4)$ & $0$ & $1{,}5\times10^{-12}$\\
+$\det(\mat{X}\T\mat{X})$ & $\num{116731,5}$ & $\num{116731,5}$\\
+$\hat{\vect{w}}$ & \eqref{eq:q2-b1} & $(0{,}64696761;\ 0{,}49088678;\ -0{,}01535254)\T$\\
+$\norm{\hat{\vect{e}}}_2^2$ & $11\,166\,407/46\,692\,600$ & $0{,}23914725$\\
+$\norm{\mat{X}\T\hat{\vect{e}}}_\infty$ & $0$ & $3{,}3\times10^{-14}$\\
+$\hat y_{\text{lin}}$ & $3\,834\,907/1\,167\,315$ & $3{,}285237$\\
+$\hat y_{k\text{NN}}$ ($k=3$, $L_2$) & $89/30$ & $2{,}966667$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Executamos \cod{uv run python src/questao2.py} na raiz do projeto, com Python
+3.12 e as dependências de \cod{uv.lock}. O script calcula o posto por
+eliminação gaussiana com pivoteamento parcial e o compara com
+\cod{np.linalg.matrix_rank}; resolve as equações normais com
+\cod{np.linalg.solve} e \cod{np.linalg.lstsq}; e confere os pesos, a soma dos
+quadrados dos resíduos e as previsões contra as frações exatas acima, com
+tolerância absoluta $10^{-12}$ e relativa nula. A ortogonalidade
+$\norm{\mat{X}\T\hat{\vect{e}}}_\infty<10^{-10}$ é verificada por
+\cod{assert}. Os dados e a previsão do $k$-NN são importados de
+\cod{src/questao1.py}, de modo que a comparação do item B.3 usa exatamente a
+mesma implementação da Questão~1.
+
+\begingroup
+\renewcommand{\refname}{Referências da Questão 2}
+\begin{thebibliography}{9}
+\raggedright
+
+\bibitem{q2:enunciado}
+RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Questão 2 e instruções gerais. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
+Acesso em: 26 nov. 2026.
+
+\bibitem{q2:disciplina}
+RAIMUNDO, Marcos M. \emph{Álgebra Linear e Otimização para Machine Learning: notas de aula}.
+Instituto de Computação, Universidade Estadual de Campinas, 2026.
+Aula 2: Representações Matriciais, Sistemas Lineares e Independência;
+Aula 3: Projeções Ortogonais e Subespaços. Disponível em:
+\url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/index.html}.
+Acesso em: 26 nov. 2026.
+
+\end{thebibliography}
+\endgroup
