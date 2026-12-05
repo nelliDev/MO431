@@ -19,8 +19,9 @@ O trabalho reúne demonstrações matemáticas e validações numéricas sobre �
 ```text
 .
 ├── src/                                  # Validações numéricas
-│   ├── main.py                           # Executa as seis questões
+│   ├── main.py                           # Executa as questões
 │   └── questao1.py ... questao6.py       # Uma questão por arquivo
+│   └── questao_bonus.py
 ├── relatorio/                            # Fontes do relatório técnico
 ├── figuras/                              # Gráficos usados no relatório
 ├── projeto_guia_algebra_otimizacao.ipynb # Notebook fornecido pelo professor
