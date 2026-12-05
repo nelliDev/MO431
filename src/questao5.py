@@ -1,6 +1,14 @@
 """Validação numérica da questão 5: condicionamento e regressão logística."""
 
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import numpy as np
+
+PASTA_FIGURAS = Path(__file__).resolve().parent.parent / "figuras"
 
 TOL = 1e-12
 
@@ -133,18 +141,81 @@ def parte_d():
     return w, prob, acc
 
 
+def newton(X, c, w0, tol=1e-13, max_iter=100):
+    """Método de Newton, usado só como referência para o ótimo L*."""
+    w = w0.copy()
+    for _ in range(max_iter):
+        g = gradiente(w, X, c)
+        if np.linalg.norm(g) < tol:
+            break
+        w = w - np.linalg.solve(hessiana(w, X), g)
+    assert np.linalg.norm(gradiente(w, X, c)) < 1e-12
+    return w
+
+
+def trajetoria(X, c, n_iter):
+    """GD com alfa = 1/L a partir de w = 0; guarda perda e ||grad|| em cada iteração."""
+    alfa = 1.0 / constante_l(X)
+    w = np.zeros(X.shape[1])
+    perdas, normas = [perda(w, X, c)], [np.linalg.norm(gradiente(w, X, c))]
+    for _ in range(n_iter):
+        w = w - alfa * gradiente(w, X, c)
+        perdas.append(perda(w, X, c))
+        normas.append(np.linalg.norm(gradiente(w, X, c)))
+    return w, alfa, np.array(perdas), np.array(normas)
+
+
 def comparacao_bruto_padronizado(n_iter=2000):
     """Dica do enunciado: 2000 iterações de GD nos dados brutos e nos padronizados."""
     c = ROTULOS.astype(float)
-    print(f"Comparação: {n_iter} iterações com alfa = 1/L em cada caso")
-    for nome, X in (("bruto", com_bias(X_BRUTO)), ("padronizado", com_bias(padronizar(X_BRUTO)))):
-        L = constante_l(X)
-        w = np.zeros(X.shape[1])
-        for _ in range(n_iter):
-            w = w - gradiente(w, X, c) / L
-        kappa_H = np.linalg.cond(hessiana(w, X))
-        print(f"  {nome:12s} ||grad|| = {np.linalg.norm(gradiente(w, X, c)):.3e}  "
-              f"perda = {perda(w, X, c):.10f}  kappa(Hessiana) = {kappa_H:.2f}")
+    casos = (("bruto", com_bias(X_BRUTO)), ("padronizado", com_bias(padronizar(X_BRUTO))))
+    marcos = (0, 10, 100, 500, 1000, 2000)
+    resultados = {}
+    print(f"Comparação: {n_iter} iterações de GD com alfa = 1/L, a partir de w = 0")
+    for nome, X in casos:
+        w, alfa, perdas, normas = trajetoria(X, c, n_iter)
+        w_otimo = newton(X, c, w)
+        perda_otima = perda(w_otimo, X, c)
+        assert np.all(np.diff(perdas) <= 1e-15), "a perda deveria cair a cada passo (alfa < 2/L)"
+        kappa_H = np.linalg.cond(hessiana(w_otimo, X))
+        resultados[nome] = (perdas, normas, perda_otima)
+        print(f"  {nome}: alfa = {alfa:.6e}, kappa(Hessiana no ótimo) = {kappa_H:.2f}")
+        print(f"    perda final = {perdas[-1]:.10f}   L* = {perda_otima:.10f}   "
+              f"L - L* = {perdas[-1] - perda_otima:.3e}   ||grad|| = {normas[-1]:.3e}")
+        print(f"    w após {n_iter} iterações = {np.array2string(w, precision=6)}")
+        print(f"    w* (Newton)            = {np.array2string(w_otimo, precision=6)}")
+        for k in marcos:
+            print(f"    k = {k:4d}: perda = {perdas[k]:.10f}  L - L* = {perdas[k] - perda_otima:.3e}  "
+                  f"||grad|| = {normas[k]:.3e}")
+    figura_trajetorias(resultados)
+    return resultados
+
+
+def figura_trajetorias(resultados):
+    """Perda, lacuna até o ótimo e ||grad|| ao longo das iterações, bruto x padronizado."""
+    cores = {"bruto": "#c0392b", "padronizado": "#2471a3"}
+    fig, eixos = plt.subplots(1, 3, figsize=(13, 3.8))
+    for nome, (perdas, normas, perda_otima) in resultados.items():
+        k = np.arange(len(perdas))
+        lacuna = np.maximum(perdas - perda_otima, 1e-17)
+        eixos[0].plot(k, perdas, color=cores[nome], label=nome)
+        eixos[0].axhline(perda_otima, color=cores[nome], ls=":", lw=1)
+        eixos[1].semilogy(k, lacuna, color=cores[nome], label=nome)
+        eixos[2].semilogy(k, np.maximum(normas, 1e-17), color=cores[nome], label=nome)
+    eixos[0].set_title(r"Perda $\mathcal{L}(\mathbf{w}_k)$ (pontilhado: $\mathcal{L}^\star$)")
+    eixos[1].set_title(r"Lacuna $\mathcal{L}(\mathbf{w}_k)-\mathcal{L}^\star$")
+    eixos[2].set_title(r"$\|\nabla\mathcal{L}(\mathbf{w}_k)\|_2$")
+    for eixo in eixos:
+        eixo.set_xlabel("iteração $k$")
+        eixo.grid(True, alpha=0.3)
+    eixos[0].legend()
+    fig.tight_layout()
+    PASTA_FIGURAS.mkdir(exist_ok=True)
+    caminho = PASTA_FIGURAS / "q5_trajetorias_gd.png"
+    fig.savefig(caminho, dpi=150)
+    plt.close(fig)
+    print(f"  figura salva em {caminho}")
+    return caminho
 
 
 def main():

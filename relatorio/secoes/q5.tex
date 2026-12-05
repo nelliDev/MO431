@@ -2,7 +2,7 @@
 \label{sec:q5}
 
 Consideramos a minimização irrestrita de uma função continuamente
-diferenciável $f:\R^d\to\R$, conforme o enunciado~\cite{q5:enunciado}.
+diferenciável $f:\R^d\to\R$, conforme o enunciado.
 Todas as normas são euclidianas, salvo indicação em contrário.
 
 \subsection{Parte A: Direção de maior descida, $L$-suavidade e lema da descida}
@@ -527,14 +527,72 @@ A acurácia no treino é $6/6=100\%$. No ótimo, os autovalores da Hessiana são
 $0{,}339$, $0{,}408$ e $0{,}453$, todos entre $2\lambda=0{,}2$ e $L$, como
 previsto na D.3. O gradiente analítico foi conferido por diferenças centrais.
 
-\emph{Brutos contra padronizados.} Após $2000$ iterações com $\alpha=1/L$ em cada
-caso, partindo de $\vect{w}=\vect{0}$, o gradiente nos dados padronizados é
-$\norm{\nabla\mathcal L}_2\approx3\cdot10^{-17}$, com $\kappa(\nabla^2\mathcal L)\approx1{,}34$,
-enquanto nos dados brutos ainda é $\norm{\nabla\mathcal L}_2\approx1{,}1\cdot10^{-2}$,
-com $\kappa(\nabla^2\mathcal L)\approx726$. As perdas finais não são
-comparáveis entre si, porque o termo $\lambda\norm{\vect{w}}_2^2$ age sobre pesos
-em escalas diferentes e define problemas distintos; o critério justo é a norma do
-gradiente, que mede a distância de cada execução ao seu próprio ótimo.
+\emph{Brutos contra padronizados.} Seguindo a dica do enunciado, executamos
+$2000$ iterações de descida do gradiente nos dois conjuntos, ambos com a coluna
+de bias, partindo de $\vect{w}_0=\vect{0}$ e com o passo $\alpha=1/L$ de cada
+problema: $\alpha\approx4{,}03\cdot10^{-3}$ nos dados brutos e
+$\alpha\approx2{,}10$ nos padronizados. Nos brutos, $L$ é grande porque
+$\lambda_{\max}(\mat{X}\T\mat{X})$ é dominado pela coluna de idade. Para medir a
+distância ao ótimo, calculamos o mínimo $\mathcal L^\star$ de cada problema pelo
+método de Newton, até $\norm{\nabla\mathcal L}_2<10^{-13}$. A
+tabela~\ref{tab:q5-trajetorias} e a figura~\ref{fig:q5-trajetorias} mostram as
+trajetórias.
+
+\begin{table}[htbp]
+\centering
+\caption{Descida do gradiente com $\alpha=1/L$, a partir de $\vect{w}_0=\vect{0}$: perda,
+lacuna até o ótimo e norma do gradiente ao longo das iterações.}
+\label{tab:q5-trajetorias}
+\small
+\begin{tabular}{r ccc ccc}
+\toprule
+& \multicolumn{3}{c}{dados brutos} & \multicolumn{3}{c}{dados padronizados}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$k$ & $\mathcal L(\vect{w}_k)$ & $\mathcal L-\mathcal L^\star$ & $\norm{\nabla\mathcal L}_2$
+    & $\mathcal L(\vect{w}_k)$ & $\mathcal L-\mathcal L^\star$ & $\norm{\nabla\mathcal L}_2$\\
+\midrule
+0    & 0,693147 & $3{,}6\cdot10^{-1}$ & $5{,}6\cdot10^{0}$  & 0,693147 & $2{,}0\cdot10^{-1}$  & $4{,}1\cdot10^{-1}$\\
+10   & 0,596337 & $2{,}6\cdot10^{-1}$ & $8{,}8\cdot10^{-1}$ & 0,491761 & $7{,}3\cdot10^{-13}$ & $7{,}0\cdot10^{-7}$\\
+100  & 0,443300 & $1{,}1\cdot10^{-1}$ & $4{,}6\cdot10^{-1}$ & 0,491761 & $<10^{-16}$          & $3{,}1\cdot10^{-17}$\\
+500  & 0,349130 & $1{,}4\cdot10^{-2}$ & $1{,}1\cdot10^{-1}$ & 0,491761 & $<10^{-16}$          & $3{,}1\cdot10^{-17}$\\
+1000 & 0,337885 & $2{,}6\cdot10^{-3}$ & $4{,}4\cdot10^{-2}$ & 0,491761 & $<10^{-16}$          & $3{,}1\cdot10^{-17}$\\
+2000 & 0,335452 & $2{,}1\cdot10^{-4}$ & $1{,}1\cdot10^{-2}$ & 0,491761 & $<10^{-16}$          & $3{,}1\cdot10^{-17}$\\
+\midrule
+$\mathcal L^\star$ & \multicolumn{3}{c}{0,335246} & \multicolumn{3}{c}{0,491761}\\
+$\kappa(\nabla^2\mathcal L^\star)$ & \multicolumn{3}{c}{722,3} & \multicolumn{3}{c}{1,34}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{q5_trajetorias_gd.png}
+\caption{Trajetórias da descida do gradiente com $\alpha=1/L$ nos dados brutos e
+padronizados. À esquerda, a perda, com o ótimo $\mathcal L^\star$ de cada problema
+pontilhado; no centro, a lacuna $\mathcal L(\vect{w}_k)-\mathcal L^\star$; à direita,
+$\norm{\nabla\mathcal L(\vect{w}_k)}_2$. Nas duas últimas, a escala é logarítmica, e o
+patamar em torno de $10^{-17}$ é a precisão de máquina.}
+\label{fig:q5-trajetorias}
+\end{figure}
+
+\emph{Valores finais.} Após $2000$ iterações, a perda nos dados padronizados vale
+$0{,}4917609282$, igual a $\mathcal L^\star$ na precisão
+de máquina, com $\norm{\nabla\mathcal L}_2\approx3{,}1\cdot10^{-17}$: o ótimo foi
+atingido em poucas dezenas de iterações (lacuna de $7\cdot10^{-13}$ já em $k=10$). Nos dados brutos, a perda é
+$\mathcal L(\vect{w}_{2000})=0{,}3354524455$, ainda
+$2{,}1\cdot10^{-4}$ acima de $\mathcal L^\star=0{,}3352457846$, com
+$\norm{\nabla\mathcal L}_2\approx1{,}1\cdot10^{-2}$; os pesos
+$(-0{,}1469;\ 0{,}8215;\ -0{,}1809)$ ainda diferem do ótimo
+$(-0{,}1833;\ 0{,}8394;\ -0{,}1835)$. A partir de $k\approx500$, a lacuna cai cerca de
+uma ordem de grandeza a cada $900$ iterações, uma reta na escala logarítmica, como prevê a taxa
+geométrica da Parte~B com $\kappa\approx722$, contra $\kappa\approx1{,}34$ no caso
+padronizado.
+
+As perdas finais dos dois casos não são comparáveis entre si: o termo
+$\lambda\norm{\vect{w}}_2^2$ age sobre pesos em escalas diferentes e define dois
+problemas de otimização distintos, com ótimos $\mathcal L^\star$ distintos. Por
+isso, a comparação de convergência usa a lacuna até o ótimo de cada problema e
+a norma do gradiente.
 
 \subsection{Verificação numérica}
 \label{sec:q5-verificacao}
@@ -545,6 +603,7 @@ O script \cod{src/questao5.py} confere, com tolerância $10^{-12}$:
 \item C.3: $\kappa$ por autovalores contra \cod{np.linalg.cond};
 \item D.1: gradiente analítico contra diferenças finitas centrais;
 \item D.3--D.4: autovalores da Hessiana em $[2\lambda,L]$ e $\norm{\nabla\mathcal L(\hat{\vect{w}})}_2<10^{-12}$.
+\item D.4 (comparação): perda monotonicamente decrescente nas $2000$ iterações com $\alpha=1/L$ e ótimo de referência $\mathcal L^\star$ obtido por Newton com $\norm{\nabla\mathcal L}_2<10^{-12}$.
 \end{itemize}
 
 \begingroup
