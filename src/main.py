@@ -2,15 +2,25 @@
 
 from importlib import import_module
 
+QUESTOES = [
+    ("Questão 1", "questao1"),
+    ("Questão 2", "questao2"),
+    ("Questão 3", "questao3"),
+    ("Questão 4", "questao4"),
+    ("Questão 5", "questao5"),
+    ("Questão 6", "questao6"),
+    ("Questão Bônus", "questao_bonus"),
+]
+
 
 def main():
     pendentes = []
-    for numero in range(1, 7):
-        print(f"Questão {numero}")
+    for titulo, modulo in QUESTOES:
+        print(titulo)
         try:
-            import_module(f"questao{numero}").main()
-        except NotImplementedError as erro:
-            pendentes.append(str(erro))
+            import_module(modulo).main()
+        except NotImplementedError as e:
+            pendentes.append(str(e))
     if pendentes:
         raise SystemExit("\n".join(pendentes))
 
