@@ -430,8 +430,6 @@ necessária para essas identidades de esperança.
 \vect{w}_{t+1}=\vect{w}_t- \alpha\frac{\hat{\vect{m}}_t}{\sqrt{\hat{\vect{v}}_t}+\epsilon}.
 \end{gathered}}
 \end{equation}
-Na atualização do Adam, a raiz e a divisão são coordenada a coordenada,
-e $\epsilon$ é somado ao denominador após a raiz.
 Para \(\beta_2=0{,}999=1-10^{-3}\), a expansão binomial dá
 \[
 1-\beta_2^t =1-(1-10^{-3})^t =t\,10^{-3}+O(t^2\,10^{-6}).
@@ -642,8 +640,6 @@ esse passo minimiza a própria função. Substituindo o gradiente,
 Em aritmética exata, a identidade vale para toda Hessiana definida
 positiva, independentemente do ponto inicial e do número de condição.
 Newton atinge a origem em uma atualização, enquanto Adam precisa de $353$ para satisfazer o critério de parada.
-As comparações de E.2 e E.3 contam atualizações para os hiperparâmetros
-indicados; elas não medem tempo de execução nem custo por atualização.
 
 \subsection{Verificação numérica}
 \label{sec:q6-verificacao}
