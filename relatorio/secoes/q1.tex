@@ -1,7 +1,7 @@
 \section{Questão 1: Normas, métricas, escala e o algoritmo $k$-NN}
 \label{sec:q1}
 
-Usamos o dataset $\Dcal$ do enunciado~\cite{q1:enunciado}, com $N=6$ amostras
+Usamos o dataset $\Dcal$ do enunciado, com $N=6$ amostras
 $\vect{x}_i=(x_{i1},x_{i2})\T$, em que $x_{i1}$ é a área (em dezenas de m$^2$) e
 $x_{i2}$ é a idade (em anos), e o ponto de consulta $\xnovo=(6{,}0;\ 20{,}0)\T$.
 A conferência numérica está em \cod{src/questao1.py}, com tolerância absoluta
@@ -63,8 +63,7 @@ A escala dos atributos afeta o cálculo das distâncias. A idade tem amplitude
 (máximo menos mínimo) de $40-15=25$ anos, enquanto a área tem amplitude de
 $9-2=7$ dezenas de m$^2$. Por isso as diferenças de idade dominam a distância:
 na amostra 1, $10^2=100$ dos $101$ que compõem $d_2^2$ vêm da idade (cerca de
-\SI{99}{\percent}). De fato, o ranking $L_2$ em~\eqref{eq:q1-ranking} coincide
-exatamente com a ordenação por $|d_{i2}|=1,5,10,15,18,20$; a área não altera
+\SI{99}{\percent}). De fato, o ranking $L_2$ em~\eqref{eq:q1-ranking} coincide com a ordenação por $|d_{i2}|=1,5,10,15,18,20$; a área não altera
 nenhuma posição.
 
 A distância depende até da unidade escolhida. Se a área for medida em m$^2$, a
@@ -103,10 +102,26 @@ rótulo depender da área, a predição erra de forma sistemática. A correção
 padronizar os atributos (z-score ou min-max) antes de calcular as distâncias.
 
 \paragraph{A.3 --- A dissimilaridade de cosseno não é uma métrica.}
+
+\begin{definicao}
+Uma função $d:\R^n\times\R^n\to\R$ é uma \emph{métrica} se, para todos
+$\vect{a},\vect{b},\vect{c}\in\R^n$,
+\begin{enumerate}
+\item \emph{positividade:} $d(\vect{a},\vect{b})\ge0$, com
+$d(\vect{a},\vect{b})=0$ se, e somente se, $\vect{a}=\vect{b}$;
+\item \emph{simetria:} $d(\vect{a},\vect{b})=d(\vect{b},\vect{a})$;
+\item \emph{desigualdade triangular:}
+$d(\vect{a},\vect{c})\le d(\vect{a},\vect{b})+d(\vect{b},\vect{c})$.
+\end{enumerate}
+\end{definicao}
+
 Para vetores unitários, $\norm{\vect{a}}_2=\norm{\vect{b}}_2=1$ e
 $d_{\cos}(\vect{a},\vect{b})=1-\inner{\vect{a}}{\vect{b}}=1-\cos\theta_{\vect{a}\vect{b}}$,
 em que $\theta_{\vect{a}\vect{b}}$ é o ângulo entre $\vect{a}$ e $\vect{b}$.
-Tomamos três vetores unitários nos ângulos $0^\circ$, $90^\circ$ e $135^\circ$,
+Nesse conjunto, as duas primeiras regras valem: como $\cos\theta\le1$, temos
+$d_{\cos}\ge0$, com igualdade só para $\theta=0$, isto é, $\vect{a}=\vect{b}$
+quando ambos são unitários; e o produto interno é simétrico. Resta a
+desigualdade triangular, que falha. Tomamos três vetores unitários nos ângulos $0^\circ$, $90^\circ$ e $135^\circ$,
 com o de $90^\circ$ no meio:
 \[
 \vect{u}=(1;\ 0)\T,\qquad \vect{v}=(0;\ 1)\T,\qquad

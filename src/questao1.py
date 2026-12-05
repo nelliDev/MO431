@@ -169,6 +169,7 @@ def main():
     dist = parte_a()
     figura_bola_l2()
     parte_b(dist)
+    raise NotImplementedError("Questão 1: parte B.2 pendente (discussão no relatório).")
 
 
 if __name__ == "__main__":
