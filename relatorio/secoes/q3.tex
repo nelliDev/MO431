@@ -1,4 +1,4 @@
-\section{Questão 3: Projeção Ortogonal, Teorema Espectral e SVD}
+\section{Questão 3: Projeção ortogonal, teorema espectral e SVD}
 \label{sec:q3}
 
 Consideramos os dados da Questão 3 do enunciado~\cite{q3:enunciado}:
@@ -208,21 +208,46 @@ Aplicando aos autovalores de \(\mat{S}\), encontramos \(\sigma_1=\sqrt3\) e \(\s
 
 Para comparar os métodos em um sistema mais mal condicionado, usamos
 $\mat{A}_\epsilon=\bigl[\begin{smallmatrix}1&1\\\epsilon&0\\0&\epsilon\end{smallmatrix}\bigr]$
-e $\vect{y}=\mat{A}_\epsilon(1,1)\T$. A tabela apresenta os erros
-relativos dos pesos calculados pelo script nesta execução:
+e $\vect{y}=\mat{A}_\epsilon(1,1)\T$, cuja solução exata é $\vect{w}=(1,1)\T$.
+A tabela apresenta os erros relativos dos pesos calculados pelo script e,
+para referência, a cota de pior caso $u\,\kappa(\mat{A}_\epsilon)^2$ das
+equações normais, com $u\approx1{,}1\times10^{-16}$ (arredondamento unitário em
+precisão dupla):
 \begin{center}\small
-\begin{tabular}{rrrrr}\toprule
-$\epsilon$ & $\kappa(\mat{A}_\epsilon)$ & Equações normais & \cod{lstsq} & QR \\
+\begin{tabular}{rrrrrr}\toprule
+$\epsilon$ & $\kappa(\mat{A}_\epsilon)$ & $u\,\kappa^2$ & Equações normais & \cod{lstsq} & QR \\
 \midrule
-$10^{-4}$ & $14142{,}1356591$ & $5{,}55111517864\times10^{-9}$ & $4{,}4408920985\times10^{-16}$ & $2{,}22044604925\times10^{-16}$ \\
-$10^{-6}$ & $1414213{,}56237$ & $0$ & $3{,}51083346858\times10^{-16}$ & $2{,}22044604925\times10^{-16}$ \\
-$10^{-8}$ & $141421356{,}237$ & singular & $3{,}51083346858\times10^{-16}$ & $0$ \\
+$10^{-4}$ & $1{,}41\times10^{4}$ & $2{,}2\times10^{-8}$ & $5{,}5\times10^{-10}$ & $3{,}5\times10^{-16}$ & $2{,}2\times10^{-16}$ \\
+$10^{-6}$ & $1{,}41\times10^{6}$ & $2{,}2\times10^{-4}$ & $5{,}0\times10^{-13}$ & $1{,}6\times10^{-16}$ & $7{,}9\times10^{-17}$ \\
+$10^{-8}$ & $1{,}41\times10^{8}$ & $2{,}2$ & singular & $2{,}2\times10^{-16}$ & $0$ \\
 \bottomrule\end{tabular}\end{center}
-Para $\epsilon=10^{-8}$, a matriz de Gram calculada é singular; QR e
-\cod{lstsq} ainda recuperam os pesos. Esses resultados dependem da
-precisão e da plataforma. A matriz original é bem condicionada, com
-$\kappa(\Acal)=\sqrt3$, diferentemente desse exemplo.
-Nela, a diferença entre \cod{solve} e \cod{lstsq} fica abaixo de $10^{-15}$.
+Os erros das equações normais e de \cod{lstsq} podem variar com a versão do
+NumPy e da biblioteca de álgebra linear; as conclusões abaixo não dependem
+desses dígitos.
+
+O efeito de $\kappa^2$ aparece na formação da matriz de Gram,
+$\mat{A}_\epsilon\T\mat{A}_\epsilon=\bigl[\begin{smallmatrix}1+\epsilon^2&1\\1&1+\epsilon^2\end{smallmatrix}\bigr]$,
+cujos autovalores são $2+\epsilon^2$ e $\epsilon^2$. A informação que separa
+as duas colunas está na parcela $\epsilon^2$, que é somada a $1$. Para
+$\epsilon=10^{-8}$, temos $\epsilon^2=10^{-16}<u$, de modo que $1+\epsilon^2$ é
+arredondado para $1$: a matriz calculada é exatamente singular, e as equações
+normais não têm solução única, enquanto QR e \cod{lstsq}, que trabalham com
+$\mat{A}_\epsilon$ e não com seu quadrado, recuperam os pesos com erro da
+ordem de $u$.
+
+Para $\epsilon=10^{-4}$ e $10^{-6}$, o erro observado fica muito abaixo da
+cota $u\,\kappa^2$. A cota é de pior caso e supõe que o erro de
+arredondamento excite a direção mal condicionada, o autovetor $(1,-1)\T$
+associado a $\epsilon^2$. Neste exemplo, o sistema é consistente
+($\vect{y}\in\operatorname{Im}(\mat{A}_\epsilon)$, com resíduo nulo) e
+simétrico nas duas incógnitas: o lado direito
+$\mat{A}_\epsilon\T\vect{y}=(2+\epsilon^2,\,2+\epsilon^2)\T$ e a solução exata
+estão na direção $(1,1)\T$, bem condicionada, e os arredondamentos quase não
+produzem componente em $(1,-1)\T$. Por isso, o crescimento do erro com
+$\kappa^2$ só se manifesta aqui no caso extremo, em que a perda de $\epsilon^2$
+torna a matriz singular. A matriz original é bem condicionada, com
+$\kappa(\Acal)=\sqrt3$, e nela a diferença entre \cod{solve} e \cod{lstsq}
+fica abaixo de $10^{-15}$.
 
 \subsection{Parte C: SVD reduzida}
 
@@ -439,21 +464,21 @@ Versão consultada: PDF do projeto, revisão de 15 de janeiro de 2024.
 Cap.~3, seção~3.8.2, pp.~85--87. Cap.~4, seção~4.2, p.~111,
 seção~4.5.2, pp.~123--124, e seção~4.6, pp.~129--131.
 A paginação citada corresponde às páginas impressas do livro. Disponível em: \url{https://mml-book.com/}.
-Acesso em: 20 nov. 2026.
+Acesso em: 26 nov. 2026.
 
 \bibitem{q3:enunciado}
 RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Machine Learning}.
 Instituto de Computação, Universidade Estadual de Campinas, 2026.
 Questão 3, instruções gerais e rubrica de avaliação. Disponível em:
 \url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
-Acesso em: 20 nov. 2026.
+Acesso em: 26 nov. 2026.
 
 \bibitem{q3:disciplina}
 RAIMUNDO, Marcos M. \emph{Álgebra Linear e Otimização para Machine Learning: programa da disciplina}.
 Instituto de Computação, Universidade Estadual de Campinas, 2026.
 Aula 13: Structured Preconditioning and Matrix Orthogonalization (Shampoo \& Muon). Disponível em:
 \url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/index.html}.
-Acesso em: 20 nov. 2026.
+Acesso em: 26 nov. 2026.
 
 \end{thebibliography}
 \endgroup

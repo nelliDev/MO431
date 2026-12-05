@@ -1,7 +1,7 @@
 \section{Questão 1: Normas, métricas, escala e o algoritmo $k$-NN}
 \label{sec:q1}
 
-Usamos o dataset $\Dcal$ do enunciado, com $N=6$ amostras
+Usamos o dataset $\Dcal$ do enunciado~\cite{q1:enunciado}, com $N=6$ amostras
 $\vect{x}_i=(x_{i1},x_{i2})\T$, em que $x_{i1}$ é a área (em dezenas de m$^2$) e
 $x_{i2}$ é a idade (em anos), e o ponto de consulta $\xnovo=(6{,}0;\ 20{,}0)\T$.
 A conferência numérica está em \cod{src/questao1.py}, com tolerância absoluta
@@ -76,8 +76,11 @@ uma escolha de unidade, e não uma propriedade dos imóveis.
 Geometricamente, a bola $\{\vect{x}:\norm{\vect{x}-\xnovo}_2\le r\}$ é um círculo
 nas unidades da tabela, mas as amostras estão comprimidas no eixo da área e
 espalhadas no eixo da idade (\cref{fig:q1-bola}, à esquerda). Com $r=5$, a bola
-cobre $5/7\approx\SI{71}{\percent}$ da amplitude da área e apenas
-$5/25=\SI{20}{\percent}$ da amplitude da idade. Medida em relação à dispersão de
+vai de $1$ a $11$ na área e de $15$ a $25$ na idade: cobre toda a faixa da área,
+de $2$ a $9$, e só $10/25=\SI{40}{\percent}$ da faixa da idade, de $15$ a $40$.
+Em relação às amplitudes, o raio vale $5/7\approx\SI{71}{\percent}$ da
+amplitude da área e apenas $5/25=\SI{20}{\percent}$ da amplitude da idade.
+Medida em relação à dispersão de
 cada atributo, ela é uma elipse esticada na direção da área
 (\cref{fig:q1-bola}, à direita): o filtro de vizinhança é tolerante na área e
 rigoroso na idade.
@@ -115,7 +118,16 @@ $d(\vect{a},\vect{c})\le d(\vect{a},\vect{b})+d(\vect{b},\vect{c})$.
 \end{enumerate}
 \end{definicao}
 
-Para vetores unitários, $\norm{\vect{a}}_2=\norm{\vect{b}}_2=1$ e
+A dissimilaridade de cosseno,
+\[
+d_{\cos}(\vect{a},\vect{b})=1-\frac{\inner{\vect{a}}{\vect{b}}}{\norm{\vect{a}}_2\norm{\vect{b}}_2},
+\qquad \vect{a},\vect{b}\in\R^n\setminus\{\vect{0}\},
+\]
+não está definida quando um dos vetores é nulo. Em todo o domínio, ela já viola a
+primeira regra: para $\vect{a}\ne\vect{0}$, $d_{\cos}(\vect{a},2\vect{a})=0$
+com $\vect{a}\ne2\vect{a}$, pois vetores colineares de mesmo sentido têm
+dissimilaridade nula. Restringimos então o domínio aos vetores unitários.
+Para eles, $\norm{\vect{a}}_2=\norm{\vect{b}}_2=1$ e
 $d_{\cos}(\vect{a},\vect{b})=1-\inner{\vect{a}}{\vect{b}}=1-\cos\theta_{\vect{a}\vect{b}}$,
 em que $\theta_{\vect{a}\vect{b}}$ é o ângulo entre $\vect{a}$ e $\vect{b}$.
 Nesse conjunto, as duas primeiras regras valem: como $\cos\theta\le1$, temos
@@ -230,7 +242,7 @@ RAIMUNDO, Marcos M. \emph{Projeto Final: Álgebra Linear e Otimização para Mac
 Instituto de Computação, Universidade Estadual de Campinas, 2026.
 Questão 1 e instruções gerais. Disponível em:
 \url{https://www.ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/projeto.html}.
-Acesso em: 21 nov. 2026.
+Acesso em: 26 nov. 2026.
 
 \end{thebibliography}
 \endgroup

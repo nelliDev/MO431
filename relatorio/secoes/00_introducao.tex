@@ -1,3 +1,58 @@
-\section{Introdução}
+\section{Introdução e conjunto de dados}
+\label{sec:intro}
 
-% Conteúdo a ser desenvolvido pela equipe.
+Este relatório apresenta as soluções do projeto final da disciplina, que reúne
+demonstrações de álgebra linear e otimização e as valida numericamente. Cada
+questão traz as deduções completas, os resultados principais destacados em
+caixas e uma seção de verificação numérica, que compara os valores analíticos
+com os calculados pelo código.
+
+O texto segue a ordem do enunciado. As Questões~1 a~3 tratam de normas e
+$k$-NN, de sistemas lineares e mínimos quadrados, e de projeção ortogonal,
+decomposição espectral e SVD. As Questões~4 a~6 tratam de gradientes e
+Hessianas, da descida do gradiente e da regressão logística, e de otimização
+estocástica, momento e métodos adaptativos. A Questão bônus trata de
+otimização proximal. Ao final estão a declaração de uso de inteligência
+artificial e um apêndice sobre o código.
+
+O código está no repositório
+\url{https://github.com/nelliDev/MO431}, gerenciado com \texttt{uv}. Cada
+questão tem um script próprio, \texttt{src/questaoN.py} (e
+\texttt{src/questao\_bonus.py}), que usa NumPy nos cálculos e Matplotlib nas
+figuras, com sementes fixas nos experimentos aleatórios. Para reproduzir todos
+os resultados e figuras, basta executar, na raiz do repositório,
+\begin{center}
+\texttt{uv sync}\qquad\texttt{uv run python src/main.py}
+\end{center}
+As subseções a seguir reúnem os dados comuns a várias questões.
+
+\subsection{Dataset principal \texorpdfstring{$\Dcal$}{D}}
+
+\begin{table}[H]
+  \centering
+  \caption{Dataset $\Dcal = \{(x_{i1}, x_{i2}, y_i, c_i)\}_{i=1}^{6}$.}
+  \label{tab:dataset}
+  \begin{tabular}{ccccc}
+    \toprule
+    Amostra $i$ & $x_{i1}$ (Área) & $x_{i2}$ (Idade) & $y_i$ (Preço) & $c_i$ (Perfil) \\
+    \midrule
+    1 & \num{5,0} & \num{30,0} & \num{2,5} & 0 \\
+    2 & \num{7,0} & \num{38,0} & \num{3,8} & 0 \\
+    3 & \num{9,0} & \num{40,0} & \num{4,2} & 1 \\
+    4 & \num{3,5} & \num{19,0} & \num{1,9} & 0 \\
+    5 & \num{8,0} & \num{15,0} & \num{4,5} & 1 \\
+    6 & \num{2,0} & \num{35,0} & \num{1,2} & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ponto de consulta: $\xnovo = \begin{bmatrix} 6{,}0 & 20{,}0 \end{bmatrix}\T$.
+
+\subsection{Matrizes-toy \texorpdfstring{$\Acal$}{A} e \texorpdfstring{$\Bcal$}{B}}
+
+\[
+  \Acal = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}, \quad
+  \vect{y}_{\Acal} = \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix}, \qquad
+  \Bcal = \begin{bmatrix} 2 & 1 & 3 \\ 0 & 2 & 2 \\ 1 & 0 & 1 \end{bmatrix}, \quad
+  \vect{y}_{\Bcal} = \begin{bmatrix} 5 \\ 2 \\ 1 \end{bmatrix}.
+\]
