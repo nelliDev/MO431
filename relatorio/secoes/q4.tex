@@ -259,10 +259,11 @@ $\vect{v}\T\nabla^2L\,\vect{v}$ é a curvatura de $L$ na direção $\vect{v}$, e
 ela se anula exatamente quando $\Bcal\vect{v}=\vect{0}$.
 
 \paragraph{B.4 --- Autovalores da Hessiana e o vale plano.}
-Calculamos primeiro os autovalores de $\Bcal\T\Bcal$. O polinômio
-característico de uma matriz $3\times3$ é
-$p(\mu)=\mu^3-(\tr)\,\mu^2+(\Sigma_2)\,\mu-\det$, em que $\Sigma_2$ é a soma
-dos menores principais $2\times2$. Por~\eqref{eq:q4-gram},
+Calculamos primeiro os autovalores de $\Bcal\T\Bcal$, que denotamos por
+$\sigma_1^2\ge\sigma_2^2\ge\sigma_3^2$: são os quadrados dos valores singulares
+de $\Bcal$, como na Questão~3. O polinômio característico de uma matriz
+$3\times3$ é $p(s)=s^3-(\tr)\,s^2+(\Sigma_2)\,s-\det$, em que $\Sigma_2$ é a
+soma dos menores principais $2\times2$. Por~\eqref{eq:q4-gram},
 \[
 \tr(\Bcal\T\Bcal) = 5 + 5 + 14 = 24, \qquad
 \Sigma_2 = \underbrace{(25 - 4)}_{\{1,2\}} + \underbrace{(70 - 49)}_{\{1,3\}}
@@ -271,8 +272,8 @@ dos menores principais $2\times2$. Por~\eqref{eq:q4-gram},
 \]
 O determinante é nulo porque a terceira coluna de $\Bcal\T\Bcal$ é a soma das
 duas primeiras, herança de $\vect{b}_3=\vect{b}_1+\vect{b}_2$. Assim,
-$p(\mu)=\mu^3-24\mu^2+63\mu=\mu(\mu-3)(\mu-21)$, e os autovalores de
-$\Bcal\T\Bcal$ são $21$, $3$ e $0$, com autovetores unitários
+$p(s)=s^3-24s^2+63s=s(s-3)(s-21)$, e os autovalores de $\Bcal\T\Bcal$ são
+$\sigma_1^2=21$, $\sigma_2^2=3$ e $\sigma_3^2=0$, com autovetores unitários
 \[
 \vect{q}_1 = \tfrac{1}{\sqrt6}(1;\ 1;\ 2)\T,
 \qquad
@@ -283,7 +284,8 @@ $\Bcal\T\Bcal$ são $21$, $3$ e $0$, com autovetores unitários
 verificáveis por substituição: por exemplo,
 $\Bcal\T\Bcal\,(1;\ 1;\ 2)\T=(21;\ 21;\ 42)\T$ e
 $\Bcal\T\Bcal\,(1;\ -1;\ 0)\T=(3;\ -3;\ 0)\T$. Como a Hessiana é o dobro de
-$\Bcal\T\Bcal$, seus autovalores são o dobro, com os mesmos autovetores:
+$\Bcal\T\Bcal$, seus autovalores $\lambda_i$ são o dobro, $\lambda_i=2\sigma_i^2$,
+com os mesmos autovetores:
 \begin{equation}\label{eq:q4-b4}
 \boxed{\lambda_1 = 42, \qquad \lambda_2 = 6, \qquad \lambda_{\min} = \lambda_3 = 0 .}
 \end{equation}
@@ -298,12 +300,32 @@ L(\bb + t\vect{v})
 \]
 Para $\vect{v}=\vect{n}=(1;\ 1;\ -1)\T$, o último termo é zero. O termo do meio
 também é, pois $\nabla L(\bb)\T\vect{n}=2\vect{r}\T\Bcal\vect{n}=0$ (item C.1).
-Logo $L(\bb+t\vect{n})=L(\bb)$ \emph{para todo} $\bb$ e todo $t$: a superfície
-de perda é um ``cilindro'' cujas curvas de nível são retas paralelas a
-$\vect{n}$. Nas outras duas direções principais ela sobe com curvaturas $6$ e
-$42$, formando uma calha. O fundo dessa calha é uma reta inteira de pontos com
-a mesma perda mínima: o \emph{vale plano}. A Hessiana é semidefinida, mas não
-definida positiva, e por isso $L$ é convexa, mas não estritamente convexa.
+Logo $L(\bb+t\vect{n})=L(\bb)$ \emph{para todo} $\bb$ e todo $t$: a perda é
+constante ao longo de qualquer reta paralela a $\vect{n}$.
+
+\emph{Forma dos conjuntos de nível.} Seja $\bb^*$ um minimizador (item C.2),
+com $L^*=L(\bb^*)$ e $\nabla L(\bb^*)=\vect{0}$. Escrevendo
+$\bb-\bb^*=c_1\vect{q}_1+c_2\vect{q}_2+c_3\vect{q}_3$ na base ortonormal de
+autovetores, a expansão de Taylor exata em torno de $\bb^*$ dá
+\[
+L(\bb) = L^* + (\bb-\bb^*)\T\Bcal\T\Bcal(\bb-\bb^*)
+= L^* + 21\,c_1^2 + 3\,c_2^2 ,
+\]
+sem nenhum termo em $c_3$. Portanto o conjunto de nível $\{\bb: L(\bb)=c\}$ é:
+\begin{itemize}
+\item vazio, se $c<L^*$;
+\item a reta $\bb^*+\operatorname{span}\{\vect{n}\}$, se $c=L^*$ (o conjunto
+  dos minimizadores);
+\item um \emph{cilindro elíptico}, se $c>L^*$: a seção transversal
+  $21c_1^2+3c_2^2=c-L^*$ é uma elipse de semieixos $\sqrt{(c-L^*)/21}$ na
+  direção $\vect{q}_1$ e $\sqrt{(c-L^*)/3}$ na direção $\vect{q}_2$, e o
+  cilindro se estende indefinidamente na direção $\vect{n}$.
+\end{itemize}
+A superfície de perda é, assim, uma calha: sobe com curvaturas $\lambda_1=42$ e
+$\lambda_2=6$ nas direções $\vect{q}_1$ e $\vect{q}_2$ e é perfeitamente plana
+na direção $\vect{n}$. O fundo dessa calha é a reta de minimizadores, o
+\emph{vale plano}. A Hessiana é semidefinida, mas não definida positiva, e por
+isso $L$ é convexa, mas não estritamente convexa.
 
 \subsection{Parte C: Vales planos e infinitas soluções}
 
@@ -382,21 +404,23 @@ Somando com~\eqref{eq:q4-a2} e~\eqref{eq:q4-b3}:
 
 \paragraph{D.2 --- Autovalores $\mu_i \ge 2\lambda$.}
 Como $\Bcal\T\Bcal$ é simétrica, o Teorema Espectral garante
-$\Bcal\T\Bcal=\mat{Q}\boldsymbol{\Lambda}\mat{Q}\T$, com $\mat{Q}$ ortogonal
-(colunas $\vect{q}_i$) e $\boldsymbol{\Lambda}=\diag(\lambda_1,\lambda_2,\lambda_3)$.
-Cada autovalor é não negativo, pois
-$\lambda_i=\vect{q}_i\T\Bcal\T\Bcal\,\vect{q}_i=\norm{\Bcal\vect{q}_i}_2^2\ge0$.
+$\Bcal\T\Bcal=\mat{Q}\,\mat{D}\,\mat{Q}\T$, com $\mat{Q}$ ortogonal (colunas
+$\vect{q}_i$) e $\mat{D}=\diag(\sigma_1^2,\sigma_2^2,\sigma_3^2)$. Cada
+autovalor é não negativo, pois
+$\sigma_i^2=\vect{q}_i\T\Bcal\T\Bcal\,\vect{q}_i=\norm{\Bcal\vect{q}_i}_2^2\ge0$.
 Usando $\vect{I}=\mat{Q}\mat{Q}\T$,
 \[
 \nabla^2 L_\lambda
-= 2\big(\mat{Q}\boldsymbol{\Lambda}\mat{Q}\T + \lambda\mat{Q}\mat{Q}\T\big)
-= \mat{Q}\,\big(2\boldsymbol{\Lambda} + 2\lambda\vect{I}\big)\,\mat{Q}\T ,
+= 2\big(\mat{Q}\mat{D}\mat{Q}\T + \lambda\mat{Q}\mat{Q}\T\big)
+= \mat{Q}\,\big(2\mat{D} + 2\lambda\vect{I}\big)\,\mat{Q}\T ,
 \]
 que é uma decomposição espectral de $\nabla^2L_\lambda$ com os mesmos
 autovetores e autovalores
 \begin{equation}\label{eq:q4-d2}
-\boxed{\mu_i = 2(\lambda_i + \lambda) \ge 2\lambda > 0 .}
+\boxed{\mu_i = 2(\sigma_i^2 + \lambda) = \lambda_i + 2\lambda \ge 2\lambda > 0 ,}
 \end{equation}
+em que $\lambda_i=2\sigma_i^2$ são os autovalores da Hessiana sem
+regularização, de~\eqref{eq:q4-b4}.
 Pelo quociente de Rayleigh, para todo $\vect{v}\neq\vect{0}$,
 $\vect{v}\T\nabla^2L_\lambda\,\vect{v}\ge\mu_{\min}\norm{\vect{v}}_2^2\ge2\lambda\norm{\vect{v}}_2^2>0$.
 A Hessiana é definida positiva em todo $\R^3$, e $L_\lambda$ é estritamente
@@ -414,7 +438,7 @@ Igualando o gradiente a zero e dividindo por $2$,
 \quad\Longleftrightarrow\quad
 \big(\Bcal\T\Bcal + \lambda\vect{I}\big)\bb = \Bcal\T\yB .
 \]
-Os autovalores de $\Bcal\T\Bcal+\lambda\vect{I}$ são $\lambda_i+\lambda\ge\lambda>0$.
+Os autovalores de $\Bcal\T\Bcal+\lambda\vect{I}$ são $\sigma_i^2+\lambda\ge\lambda>0$.
 Logo a matriz não tem autovalor nulo, é invertível, e o único ponto crítico é
 $\bb_\lambda=(\Bcal\T\Bcal+\lambda\vect{I})^{-1}\Bcal\T\yB$. Como $L_\lambda$ é
 quadrática, a expansão de Taylor em torno de $\bb_\lambda$ é exata e, com
@@ -430,7 +454,7 @@ Qualquer outro ponto tem perda estritamente maior, logo $\bb_\lambda$ é o
 
 \emph{Valor numérico para $\lambda=1$.} A decomposição espectral do item B.4
 resolve o sistema diretamente:
-$\bb_\lambda=\sum_i\frac{\vect{q}_i\T\Bcal\T\yB}{\lambda_i+\lambda}\,\vect{q}_i$.
+$\bb_\lambda=\sum_i\frac{\vect{q}_i\T\Bcal\T\yB}{\sigma_i^2+\lambda}\,\vect{q}_i$.
 Com $(1;\ 1;\ 2)\cdot\Bcal\T\yB=60$, $(1;\ -1;\ 0)\cdot\Bcal\T\yB=2$ e
 $(1;\ 1;\ -1)\cdot\Bcal\T\yB=0$,
 \begin{equation}\label{eq:q4-d3}
@@ -595,7 +619,7 @@ Executamos \cod{uv run python src/questao4.py} na raiz do projeto, com Python
 \cref{tab:q4-verificacao} contra as frações exatas acima, com tolerância
 absoluta $10^{-12}$ e relativa nula; as derivadas obtidas por diferença
 finita usam tolerância $10^{-8}$, compatível com o erro de arredondamento
-discutido no item E.2. Os sorteios usam semente $0$. O script também gera a
+discutido no item E.2. Os sorteios usam semente $431$. O script também gera a
 \cref{fig:q4-vale} e a \cref{fig:q4-dif}.
 
 \begingroup
