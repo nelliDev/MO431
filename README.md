@@ -20,7 +20,7 @@ O trabalho reúne demonstrações matemáticas e validações numéricas sobre �
 .
 ├── src/                                  # Validações numéricas
 │   ├── main.py                           # Executa as questões
-│   └── questao1.py ... questao6.py       # Uma questão por arquivo
+│   ├── questao1.py ... questao6.py       # Uma questão por arquivo
 │   └── questao_bonus.py
 ├── relatorio/                            # Fontes do relatório técnico
 ├── figuras/                              # Gráficos usados no relatório

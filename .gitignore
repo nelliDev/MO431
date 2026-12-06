@@ -6,3 +6,4 @@ __pycache__/
 relatorio/*.aux
 relatorio/*.log
 relatorio/*.out
+figuras/*

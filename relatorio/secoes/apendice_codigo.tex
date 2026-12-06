@@ -1,3 +1,39 @@
-\section{Código e reprodutibilidade}
+\section{Código de validação numérica}
+\label{app:codigo}
 
-% Conteúdo a ser desenvolvido pela equipe.
+O código completo está no repositório
+\url{https://github.com/nelliDev/MO431}, gerenciado com \texttt{uv}. Para
+instalar as dependências fixadas em \texttt{uv.lock} e executar todas as
+questões:
+
+\begin{lstlisting}[language=bash, numbers=none]
+uv sync
+uv run python src/main.py
+\end{lstlisting}
+
+Cada questão também pode ser executada isoladamente, por exemplo com
+\texttt{uv run python src/questao2.py}. A \cref{tab:app-arquivos} relaciona os
+arquivos do repositório às questões.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Arquivos do repositório e conteúdo correspondente.}
+\label{tab:app-arquivos}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Arquivo & Conteúdo\\
+\midrule
+\texttt{src/main.py} & Executa todas as questões em sequência\\
+\texttt{src/questao1.py} & Questão 1: normas, escala e $k$-NN\\
+\texttt{src/questao2.py} & Questão 2: posto, consistência e mínimos quadrados\\
+\texttt{src/questao3.py} & Questão 3: projeção, decomposição espectral e SVD\\
+\texttt{src/questao4.py} & Questão 4: gradientes, Hessiana e Ridge\\
+\texttt{src/questao5.py} & Questão 5: descida do gradiente e regressão logística\\
+\texttt{src/questao6.py} & Questão 6: SGD, momento, RMSProp e Adam\\
+\texttt{src/questao\_bonus.py} & Questão bônus: ISTA e FISTA\\
+\texttt{figuras/} & Figuras geradas pelos scripts e usadas no relatório\\
+\texttt{relatorio/} & Fontes \LaTeX{} deste relatório\\
+\texttt{projeto\_guia\_algebra\_otimizacao.ipynb} & Notebook guia fornecido pelo professor\\
+\bottomrule
+\end{tabular}
+\end{table}
