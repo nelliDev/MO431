@@ -343,7 +343,7 @@ sinal a cada iteração (oscilação transversal). Já o fator $1-\alpha\lambda_
 fica próximo de $1$, e o erro ao longo da ravina quase não diminui. Mesmo com o
 passo ótimo, a taxa é $\rho^\star=(\kappa-1)/(\kappa+1)\to1$ quando $\kappa\to\infty$.
 
-\paragraph{C.2 --- A padronização produz a matriz de correlação e melhora o condicionamento.}
+\paragraph{C.2 --- A padronização produz a matriz de correlação.}
 Sejam $\mat{X}_c=\mat{X}-\vect{1}\vect{\mu}\T$ os dados centrados,
 $s_j^2=\tfrac1N\sum_n(x_{nj}-\bar x_j)^2$ e
 $\mat{D}=\operatorname{diag}(s_1^2,\dots,s_d^2)$. A multiplicação à direita por
@@ -366,7 +366,8 @@ $H_{jj}=s_j^2$,
 Assim, $\tilde{\mat{H}}$ é a matriz de correlação amostral de Pearson. Em
 particular, $\mat{D}=\operatorname{diag}(\mat{H})$.
 
-\emph{Condicionamento no dataset $\Dcal$.} Com a coluna de bias, $\mat{X}=[\vect{1}\ \ \vect{x}_1\ \ \vect{x}_2]\in\R^{6\times3}$.
+\paragraph{C.3 --- Condicionamento no dataset $\Dcal$.}
+Com a coluna de bias, $\mat{X}=[\vect{1}\ \ \vect{x}_1\ \ \vect{x}_2]\in\R^{6\times3}$.
 Na versão padronizada, área e idade passam pelo $z$-score, e a coluna de uns é
 mantida, pois sua variância é nula; o deslocamento das médias é absorvido pelo
 bias. Os autovalores de $2\mat{X}\T\mat{X}$ e de $2\tilde{\mat{X}}\T\tilde{\mat{X}}$ são
@@ -393,7 +394,7 @@ $\kappa=(1+r)/(1-r)$ depende só da correlação. No caso bruto, $\kappa$ é dom
 pela diferença de escala entre as colunas, já que a idade vale dezenas e a área
 vale unidades.
 
-\paragraph{C.3 --- Equivalência com a descida pré-condicionada.}
+\paragraph{C.4 --- Equivalência com a descida pré-condicionada.}
 Para a predição não mudar, $\mat{X}_c\vect{\beta}=\tilde{\mat{X}}\tilde{\vect{\beta}}=\mat{X}_c\mat{D}^{-1/2}\tilde{\vect{\beta}}$,
 isto é, $\vect{\beta}=\mat{P}\tilde{\vect{\beta}}$ com $\mat{P}=\mat{D}^{-1/2}$: se a coluna
 $j$ é dividida por $s_j$, o peso correspondente é multiplicado por $s_j$. A perda
@@ -600,7 +601,7 @@ a norma do gradiente.
 O script \cod{src/questao5.py} confere, com tolerância $10^{-12}$, exceto onde indicado:
 \begin{itemize}
 \item C.2: $\mat{D}^{-1/2}\mat{H}\mat{D}^{-1/2}=\tfrac1N\tilde{\mat{X}}\T\tilde{\mat{X}}$, diagonal unitária e igualdade com \cod{np.corrcoef};
-\item C.2: $\kappa$ por autovalores contra \cod{np.linalg.cond};
+\item C.3: $\kappa$ por autovalores contra \cod{np.linalg.cond};
 \item D.1: gradiente analítico contra diferenças finitas centrais, com passo $10^{-6}$ e tolerância $10^{-8}$;
 \item D.3--D.4: autovalores da Hessiana em $[2\lambda,L]$ e $\norm{\nabla\mathcal L(\hat{\vect{w}})}_2<10^{-12}$;
 \item D.4 (comparação): perda monotonicamente decrescente nas $2000$ iterações com $\alpha=1/L$ e ótimo de referência $\mathcal L^\star$ obtido por Newton, que para quando $\norm{\nabla\mathcal L}_2<10^{-13}$ e é conferido com $\norm{\nabla\mathcal L}_2<10^{-12}$.
