@@ -44,6 +44,7 @@ def salvar(fig: plt.Figure, nome: str) -> None:
     """Salva e fecha uma figura na pasta do projeto."""
     DESTINO.mkdir(parents=True, exist_ok=True)
     for ax in fig.axes:
+        ax.grid(True, which="major", alpha=0.3)
         for eixo, escala in ((ax.xaxis, ax.get_xscale()), (ax.yaxis, ax.get_yscale())):
             if escala == "linear":
                 eixo.set_major_formatter(FuncFormatter(lambda valor, _: f"{valor:g}".replace(".", ",")))
